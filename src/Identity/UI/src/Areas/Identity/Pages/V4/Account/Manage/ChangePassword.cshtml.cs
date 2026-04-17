@@ -134,7 +134,7 @@ internal sealed class ChangePasswordModel<TUser> : ChangePasswordModel where TUs
         }
 
         await _signInManager.RefreshSignInAsync(user);
-        _logger.LogInformation(LoggerEventIds.PasswordChanged, "User changed their password successfully.");
+        _logger.LogInformation(LoggerEventIds.PasswordChanged, "User changed password");
         StatusMessage = "Your password has been changed.";
 
         return RedirectToPage();

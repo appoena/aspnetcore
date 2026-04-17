@@ -72,7 +72,7 @@ internal sealed class KeyManagementOptionsPostSetup : IPostConfigureOptions<KeyM
         {
             var keyDirectory = new DirectoryInfo(_keyDirectoryPath);
 
-            logger.UsingReadOnlyKeyConfiguration(keyDirectory.FullName);
+            logger.UsingReadOnlyKeyConfiguration(Path.GetFileName(keyDirectory.FullName));
 
             options.AutoGenerateKeys = false;
             options.XmlEncryptor = InvalidEncryptor.Instance;

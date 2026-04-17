@@ -44,7 +44,7 @@ internal sealed class SpaProxyStartupFilter : IStartupFilter
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "There was an error trying to launch the SPA proxy.");
+                _logger.LogError(ex, "error launching SPA proxy");
             }
         }
     }

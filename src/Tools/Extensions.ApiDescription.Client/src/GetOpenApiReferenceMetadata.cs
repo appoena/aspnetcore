@@ -63,7 +63,7 @@ public class GetOpenApiReferenceMetadata : Task
                     "OpenApiReference" :
                     "OpenApiProjectReference";
 
-                Log.LogError(Resources.FormatInvalidEmptyMetadataValue("CodeGenerator", type, item.ItemSpec));
+                Log.LogError("Invalid empty metadata value component {component} type {type} item {itemSpec}", "CodeGenerator", type, item.ItemSpec);
                 continue;
             }
 
@@ -101,7 +101,7 @@ public class GetOpenApiReferenceMetadata : Task
             {
                 // This case may occur when user is experimenting e.g. with multiple code generators or options.
                 // May also occur when user accidentally duplicates OutputPath metadata.
-                Log.LogError(Resources.FormatDuplicateFileOutputPaths(outputPath));
+                Log.LogError("Duplicate file output paths {outputPath}", outputPath);
                 continue;
             }
 

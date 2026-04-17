@@ -24,7 +24,7 @@ internal sealed partial class RemoteErrorBoundaryLogger : IErrorBoundaryLogger
     public ValueTask LogErrorAsync(Exception exception)
     {
         // We always log detailed information to the server-side log
-        Log.ExceptionCaughtByErrorBoundary(_logger, exception.Message, exception);
+        Log.ExceptionCaughtByErrorBoundary(_logger, exception);
 
         // We log to the client only if the browser is connected interactively, and even then
         // we may suppress the details

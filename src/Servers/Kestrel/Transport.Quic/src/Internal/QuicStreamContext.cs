@@ -174,7 +174,7 @@ internal partial class QuicStreamContext : TransportConnection, IPooledStream, I
         }
         catch (Exception ex)
         {
-            _log.LogError(0, ex, $"Unexpected exception in {nameof(QuicStreamContext)}.{nameof(StartAsync)}.");
+            _log.LogError(0, ex, "Unexpected exception in {Type}.{Method}", nameof(QuicStreamContext), nameof(StartAsync));
         }
     }
 
@@ -357,7 +357,7 @@ internal partial class QuicStreamContext : TransportConnection, IPooledStream, I
         }
         catch (Exception ex)
         {
-            _log.LogError(0, ex, $"Unexpected exception in {nameof(QuicStreamContext)}.{nameof(CancelConnectionClosedToken)}.");
+            _log.LogError(0, ex, "Unexpected exception in {Type}.{Method}", nameof(QuicStreamContext), nameof(CancelConnectionClosedToken));
         }
     }
 
@@ -537,7 +537,7 @@ internal partial class QuicStreamContext : TransportConnection, IPooledStream, I
         }
         catch (Exception ex)
         {
-            _log.LogWarning(ex, "Stream failed to gracefully shutdown.");
+            _log.LogError(ex, "Stream failed to gracefully shutdown");
             // Ignore any errors from Shutdown() since we're tearing down the stream anyway.
         }
     }

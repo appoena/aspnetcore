@@ -459,7 +459,7 @@ internal sealed class Http3OutputProducer : IHttpOutputProducer, IHttpOutputAbor
         }
         catch (Exception ex)
         {
-            _log.LogCritical(ex, nameof(Http3OutputProducer) + "." + nameof(ProcessDataWrites) + " observed an unexpected exception.");
+            _log.LogCritical(ex, "{Producer}.{Method} observed unexpected exception", nameof(Http3OutputProducer), nameof(ProcessDataWrites));
         }
 
         await _pipeReader.CompleteAsync();

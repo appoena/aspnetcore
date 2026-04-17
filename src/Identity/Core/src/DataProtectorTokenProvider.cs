@@ -125,14 +125,14 @@ public class DataProtectorTokenProvider<TUser> : IUserTwoFactorTokenProvider<TUs
                 var actualUserId = await manager.GetUserIdAsync(user);
                 if (userId != actualUserId)
                 {
-                    Logger.UserIdsNotEquals();
+                    logger.LogWarning("user ids not equals");
                     return false;
                 }
 
                 var purp = reader.ReadString();
                 if (!string.Equals(purp, purpose))
                 {
-                    Logger.PurposeNotEquals(purpose, purp);
+                    logger.LogWarning("purpose not equals expected {Purpose} actual {Actual}", purpose, purp);
                     return false;
                 }
 
@@ -167,7 +167,7 @@ public class DataProtectorTokenProvider<TUser> : IUserTwoFactorTokenProvider<TUs
         catch
         {
             // Do not leak exception
-            Logger.UnhandledException();
+            _logger.LogError(ex, "UnhandledException");
         }
 
         return false;

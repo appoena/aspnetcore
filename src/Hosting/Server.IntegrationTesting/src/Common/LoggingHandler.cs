@@ -26,7 +26,7 @@ internal sealed class LoggingHandler : DelegatingHandler
         }
         catch (Exception ex)
         {
-            _logger.LogError(0, ex, "Exception while sending '{method} {url}' : {exception}", request.Method, request.RequestUri, ex);
+            _logger.LogError(0, ex, "Exception while sending {method} {url}", request.Method, request.RequestUri);
             throw;
         }
     }

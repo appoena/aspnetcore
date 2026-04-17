@@ -125,7 +125,7 @@ internal sealed partial class JsonTranscodingProviderServiceBinder<TService> : S
     {
         if (_logger.IsEnabled(LogLevel.Trace))
         {
-            Log.HttpRuleFound(_logger, method.Name, method.ServiceName, httpRule.ToString());
+            Log.HttpRuleFound(_logger, method.Name, method.ServiceName, httpRule);
         }
     }
 

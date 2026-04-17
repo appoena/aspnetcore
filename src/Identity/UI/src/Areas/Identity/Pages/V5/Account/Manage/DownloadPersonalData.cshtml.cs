@@ -55,7 +55,7 @@ internal sealed class DownloadPersonalDataModel<TUser> : DownloadPersonalDataMod
             return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
         }
 
-        _logger.LogInformation(LoggerEventIds.PersonalDataRequested, "User asked for their personal data.");
+        _logger.LogInformation(LoggerEventIds.PersonalDataRequested, "User requested personal data");
 
         // Only include personal data for download
         var personalData = new Dictionary<string, string?>();

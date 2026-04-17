@@ -33,7 +33,7 @@ internal sealed class ForwardedTlsConnectionFeature : ITlsConnectionFeature
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(0, ex, "Failed to read the client certificate.");
+                    _logger.LogWarning(0, ex, "Failed to read client certificate");
                 }
             }
             return _certificate;

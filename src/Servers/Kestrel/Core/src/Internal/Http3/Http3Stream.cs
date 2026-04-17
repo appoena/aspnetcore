@@ -690,7 +690,7 @@ internal abstract partial class Http3Stream : HttpProtocol, IHttp3Stream, IHttpS
         catch (Exception ex)
         {
             error = ex;
-            Log.LogWarning(0, ex, "Stream threw an unexpected exception.");
+            Log.LogError(0, ex, "Stream threw unexpected exception");
         }
         finally
         {

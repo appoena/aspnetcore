@@ -14,7 +14,7 @@ public static class ProcessLoggingExtensions
         {
             if (!string.IsNullOrEmpty(dataArgs.Data))
             {
-                logger.LogInformation($"{prefix} stdout: {{line}}", dataArgs.Data);
+                logger.LogInformation("{Prefix} stdout {Line}", prefix, dataArgs.Data);
             }
         };
 
@@ -22,7 +22,7 @@ public static class ProcessLoggingExtensions
         {
             if (!string.IsNullOrEmpty(dataArgs.Data))
             {
-                logger.LogWarning($"{prefix} stderr: {{line}}", dataArgs.Data);
+                logger.LogWarning("{Prefix} stderr {Line}", prefix, dataArgs.Data);
             }
         };
 

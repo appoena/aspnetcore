@@ -143,7 +143,7 @@ internal sealed class ExternalLoginModel<TUser> : ExternalLoginModel where TUser
         {
             if (_logger.IsEnabled(LogLevel.Information))
             {
-                _logger.LogInformation(LoggerEventIds.UserLoggedInByExternalProvider, "User logged in with {LoginProvider} provider.", info.LoginProvider);
+                _logger.LogInformation(LoggerEventIds.UserLoggedInByExternalProvider, "User logged in with {LoginProvider} provider", info.LoginProvider);
             }
             return LocalRedirect(returnUrl);
         }
@@ -193,7 +193,7 @@ internal sealed class ExternalLoginModel<TUser> : ExternalLoginModel where TUser
                 {
                     if (_logger.IsEnabled(LogLevel.Information))
                     {
-                        _logger.LogInformation(LoggerEventIds.UserCreatedByExternalProvider, "User created an account using {Name} provider.", info.LoginProvider);
+                        _logger.LogInformation(LoggerEventIds.UserCreatedByExternalProvider, "User created an account using {LoginProvider} provider", info.LoginProvider);
                     }
 
                     var userId = await _userManager.GetUserIdAsync(user);

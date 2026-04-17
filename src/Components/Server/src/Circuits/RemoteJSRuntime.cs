@@ -66,7 +66,7 @@ internal partial class RemoteJSRuntime : JSRuntime
     {
         if (!invocationResult.Success)
         {
-            Log.InvokeDotNetMethodException(_logger, invocationInfo, invocationResult.Exception);
+            _logger.LogError(invocationResult.Exception, "invoke dotnet method exception {@InvocationInfo}", invocationInfo);
             string errorMessage;
 
             if (_options.DetailedErrors)
@@ -91,7 +91,7 @@ internal partial class RemoteJSRuntime : JSRuntime
         }
         else
         {
-            Log.InvokeDotNetMethodSuccess(_logger, invocationInfo);
+            _logger.LogInformation("invoke dotnet method success {@InvocationInfo}", invocationInfo);
             _clientProxy.SendAsync("JS.EndInvokeDotNet",
                 invocationInfo.CallId,
                 /* success */ true,
@@ -138,7 +138,7 @@ internal partial class RemoteJSRuntime : JSRuntime
             }
         }
 
-        Log.BeginInvokeJS(_logger, invocationInfo.AsyncHandle, invocationInfo.Identifier);
+        Log.BeginInvokeJS(_logger, asyncHandle: invocationInfo.AsyncHandle, identifier: invocationInfo.Identifier);
 
         _clientProxy.SendAsync(
             "JS.BeginInvokeJS",

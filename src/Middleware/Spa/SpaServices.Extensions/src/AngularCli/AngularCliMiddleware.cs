@@ -61,7 +61,7 @@ internal static class AngularCliMiddleware
         }
         if (logger.IsEnabled(LogLevel.Information))
         {
-            logger.LogInformation($"Starting @angular/cli on port {portNumber}...");
+            logger.LogInformation("Starting @angular/cli on port {PortNumber}", portNumber);
         }
 
         var scriptRunner = new NodeScriptRunner(

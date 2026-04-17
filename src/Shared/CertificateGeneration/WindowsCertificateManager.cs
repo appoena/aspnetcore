@@ -160,7 +160,7 @@ internal sealed class WindowsCertificateManager : CertificateManager
                 // is to allow access to anyone other than the current user, system, or administrators
                 // is very complicated.  We're not going to do anything but log, so an approximation
                 // is fine.
-                Log.DirectoryPermissionsNotSecure(dirInfo.FullName);
+                Log.DirectoryPermissionsNotSecure(dirInfo.Name);
                 break;
             }
         }

@@ -139,7 +139,7 @@ public class ForwardedHeadersMiddleware
             forwardedProto = requestHeaders.GetCommaSeparatedValues(_options.ForwardedProtoHeaderName);
             if (_options.RequireHeaderSymmetry && checkFor && forwardedFor!.Length != forwardedProto.Length)
             {
-                _logger.LogWarning(1, "Parameter count mismatch between X-Forwarded-For and X-Forwarded-Proto.");
+                _logger.LogWarning(1, "Parameter count mismatch between X-Forwarded-For and X-Forwarded-Proto");
                 return;
             }
             entryCount = Math.Max(forwardedProto.Length, entryCount);
@@ -153,7 +153,7 @@ public class ForwardedHeadersMiddleware
                 && ((checkFor && forwardedFor!.Length != forwardedHost.Length)
                     || (checkProto && forwardedProto!.Length != forwardedHost.Length)))
             {
-                _logger.LogWarning(1, "Parameter count mismatch between X-Forwarded-Host and X-Forwarded-For or X-Forwarded-Proto.");
+                _logger.LogWarning(1, "Parameter count mismatch between X-Forwarded-Host and X-Forwarded-For or X-Forwarded-Proto");
                 return;
             }
             entryCount = Math.Max(forwardedHost.Length, entryCount);
@@ -168,7 +168,7 @@ public class ForwardedHeadersMiddleware
                     || (checkProto && forwardedProto!.Length != forwardedPrefix.Length)
                     || (checkHost && forwardedHost!.Length != forwardedPrefix.Length)))
             {
-                _logger.LogWarning(1, "Parameter count mismatch between X-Forwarded-Prefix and X-Forwarded-Host and X-Forwarded-For or X-Forwarded-Proto.");
+                _logger.LogWarning(1, "Parameter count mismatch between X-Forwarded-Prefix and X-Forwarded-Host and X-Forwarded-For or X-Forwarded-Proto");
                 return;
             }
             entryCount = Math.Max(forwardedPrefix.Length, entryCount);
@@ -226,7 +226,7 @@ public class ForwardedHeadersMiddleware
                 // Stop at the first unknown remote IP, but still apply changes processed so far.
                 if (_logger.IsEnabled(LogLevel.Debug))
                 {
-                    _logger.LogDebug(1, "Unknown proxy: {RemoteIpAndPort}", currentValues.RemoteIpAndPort);
+                    _logger.LogDebug(1, "Unknown proxy {RemoteIpAndPort}", currentValues.RemoteIpAndPort);
                 }
                 break;
             }
@@ -245,13 +245,13 @@ public class ForwardedHeadersMiddleware
                     // Stop at the first unparsable IP, but still apply changes processed so far.
                     if (_logger.IsEnabled(LogLevel.Debug))
                     {
-                        _logger.LogDebug(1, "Unparsable IP: {IpAndPortText}", set.IpAndPortText);
+                        _logger.LogDebug(1, "Unparsable IP {IpAndPortText}", set.IpAndPortText);
                     }
                     break;
                 }
                 else if (_options.RequireHeaderSymmetry)
                 {
-                    _logger.LogWarning(2, "Missing forwarded IPAddress.");
+                    _logger.LogWarning(2, "Missing forwarded IPAddress");
                     return;
                 }
             }
@@ -265,7 +265,7 @@ public class ForwardedHeadersMiddleware
                 }
                 else if (_options.RequireHeaderSymmetry)
                 {
-                    _logger.LogWarning(3, $"Forwarded scheme is not present, this is required by {nameof(_options.RequireHeaderSymmetry)}");
+                    _logger.LogWarning(3, "Forwarded scheme not present required by {RequireHeaderSymmetry}", nameof(_options.RequireHeaderSymmetry));
                     return;
                 }
             }
@@ -280,7 +280,7 @@ public class ForwardedHeadersMiddleware
                 }
                 else if (_options.RequireHeaderSymmetry)
                 {
-                    _logger.LogWarning(4, $"Incorrect number of x-forwarded-host header values, see {nameof(_options.RequireHeaderSymmetry)}.");
+                    _logger.LogWarning(4, "Incorrect number of x-forwarded-host header values see {RequireHeaderSymmetry}", nameof(_options.RequireHeaderSymmetry));
                     return;
                 }
             }
@@ -294,7 +294,7 @@ public class ForwardedHeadersMiddleware
                 }
                 else if (_options.RequireHeaderSymmetry)
                 {
-                    _logger.LogWarning(5, $"Incorrect number of x-forwarded-prefix header values, see {nameof(_options.RequireHeaderSymmetry)}");
+                    _logger.LogWarning(5, "Incorrect number of x-forwarded-prefix header values see {RequireHeaderSymmetry}", nameof(_options.RequireHeaderSymmetry));
                     return;
                 }
             }

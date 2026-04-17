@@ -288,7 +288,7 @@ public class OAuthHandler<TOptions> : RemoteAuthenticationHandler<TOptions> wher
             cookie = "(not set)";
         }
 
-        Logger.HandleChallenge(location.ToString(), cookie.ToString());
+        Logger.HandleChallenge(location, cookie);
     }
 
     /// <summary>

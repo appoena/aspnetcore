@@ -93,7 +93,7 @@ public class RewriteMiddleware
             switch (rewriteContext.Result)
             {
                 case RuleResult.ContinueRules:
-                    logger.RewriteMiddlewareRequestContinueResults(httpContext.Request.GetEncodedUrl());
+                    logger.RewriteMiddlewareRequestContinueResults(httpContext.Request.Path.ToString());
                     break;
                 case RuleResult.EndResponse:
                     logger.RewriteMiddlewareRequestResponseComplete(
@@ -101,7 +101,7 @@ public class RewriteMiddleware
                         httpContext.Response.StatusCode);
                     return;
                 case RuleResult.SkipRemainingRules:
-                    logger.RewriteMiddlewareRequestStopRules(httpContext.Request.GetEncodedUrl());
+                    logger.RewriteMiddlewareRequestStopRules(httpContext.Request.Path.ToString());
                     return;
                 default:
                     throw new ArgumentOutOfRangeException($"Invalid rule termination {rewriteContext.Result}");

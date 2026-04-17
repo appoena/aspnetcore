@@ -97,7 +97,7 @@ internal sealed class TimingPipeFlusher
         catch (Exception ex)
         {
             // A canceled token is the only reason flush should ever throw.
-            _log.LogError(0, ex, $"Unexpected exception in {nameof(TimingPipeFlusher)}.{nameof(FlushAsync)}.");
+            _log.LogError(0, ex, "Unexpected exception in {Producer}.{Method}", nameof(TimingPipeFlusher), nameof(FlushAsync));
         }
         finally
         {

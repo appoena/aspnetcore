@@ -140,7 +140,7 @@ internal partial class PersistentValueProviderComponentSubscription : IDisposabl
         {
             if (_state.TryTakeBytes(_storageKey, out var data))
             {
-                Log.RestoringValueFromState(_logger, _storageKey, _propertyType.Name, _propertyName);
+                Log.RestoringValueFromState(logger: _logger, storageKey: _storageKey, propertyType: _propertyType.Name, propertyName: _propertyName);
                 var sequence = new ReadOnlySequence<byte>(data!);
                 _lastValue = _customSerializer.Restore(_propertyType, sequence);
                 _ignoreComponentPropertyValue = true;
@@ -151,14 +151,14 @@ internal partial class PersistentValueProviderComponentSubscription : IDisposabl
             }
             else
             {
-                Log.ValueNotFoundInPersistentState(_logger, _storageKey, _propertyType.Name, "null", _propertyName);
+                Log.ValueNotFoundInPersistentState(logger: _logger, storageKey: _storageKey, propertyType: _propertyType.Name, value: null, propertyName: _propertyName);
             }
         }
         else
         {
             if (_state.TryTakeFromJson(_storageKey, _propertyType, out var value))
             {
-                Log.RestoredValueFromPersistentState(_logger, _storageKey, _propertyType.Name, "null", _propertyName);
+                Log.RestoredValueFromPersistentState(logger: _logger, storageKey: _storageKey, propertyType: _propertyType.Name, value: null, propertyName: _propertyName);
                 _lastValue = value;
                 _ignoreComponentPropertyValue = true;
                 if (!skipNotifications)
@@ -200,7 +200,7 @@ internal partial class PersistentValueProviderComponentSubscription : IDisposabl
         }
 
         // Fallback to JSON serialization
-        Log.PersistingValueToState(_logger, _storageKey, _propertyType.Name, _subscriber.Component.GetType().Name, _propertyName);
+        Log.PersistingValueToState(logger: _logger, storageKey: _storageKey, propertyType: _propertyType.Name, componentType: _subscriber.Component.GetType().Name, propertyName: _propertyName);
         _state.PersistAsJson(_storageKey, property, _propertyType);
         return Task.CompletedTask;
     }

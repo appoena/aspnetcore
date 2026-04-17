@@ -386,11 +386,11 @@ internal sealed partial class Request
                 }
                 catch (CryptographicException ce)
                 {
-                    Log.ErrorInReadingCertificate(RequestContext.Logger, ce);
+                    Log.ErrorInReadingCertificate(logger: RequestContext.Logger, exception: ce);
                 }
                 catch (SecurityException se)
                 {
-                    Log.ErrorInReadingCertificate(RequestContext.Logger, se);
+                    Log.ErrorInReadingCertificate(logger: RequestContext.Logger, exception: se);
                 }
             }
 

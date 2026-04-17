@@ -166,7 +166,7 @@ public class HubConnectionHandler<[DynamicallyAccessedMembers(Hub.DynamicallyAcc
         }
         catch (Exception ex)
         {
-            Log.ErrorDispatchingHubEvent(_logger, "OnConnectedAsync", ex);
+            Log.ErrorDispatchingHubEvent(_logger, methodName: "OnConnectedAsync", exception: ex);
 
             // The client shouldn't try to reconnect given an error in OnConnected.
             await SendCloseAsync(connection, ex, allowReconnect: false);
@@ -231,7 +231,7 @@ public class HubConnectionHandler<[DynamicallyAccessedMembers(Hub.DynamicallyAcc
         }
         catch (Exception ex)
         {
-            Log.ErrorDispatchingHubEvent(_logger, "OnDisconnectedAsync", ex);
+            Log.ErrorDispatchingHubEvent(_logger, methodName: "OnDisconnectedAsync", exception: ex);
             throw;
         }
     }

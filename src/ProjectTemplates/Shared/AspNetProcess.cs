@@ -79,7 +79,7 @@ public class AspNetProcess : IDisposable
 
         if (logger is not null && logger.IsEnabled(LogLevel.Information))
         {
-            logger.LogInformation($"AspNetProcess - process: {process} arguments: {arguments}");
+            logger.LogInformation("AspNetProcess process {Process} arguments {Arguments}", process, arguments);
         }
 
         var finalEnvironmentVariables = new Dictionary<string, string>(environmentVariables)

@@ -64,7 +64,7 @@ public class SelfHostDeployer : ApplicationDeployer
             // Launch the host process.
             var (actualUrl, hostExitToken) = await StartSelfHostAsync(hintUrl);
 
-            Logger.LogInformation("Application ready at URL: {appUrl}", actualUrl);
+            Logger.LogInformation("Application ready at URL {appUrl}", actualUrl);
 
             return new DeploymentResult(
                 LoggerFactory,
@@ -116,7 +116,7 @@ public class SelfHostDeployer : ApplicationDeployer
                 ? "Microsoft.AspNetCore.Server.HttpSys" : "Microsoft.AspNetCore.Server.Kestrel";
             executableArgs += $" --urls {hintUrl} --server {server}";
 
-            Logger.LogInformation($"Executing {executableName} {executableArgs}");
+            Logger.LogInformation("Executing {executableName} {executableArgs}", executableName, executableArgs);
 
             var startInfo = new ProcessStartInfo
             {
@@ -131,11 +131,11 @@ public class SelfHostDeployer : ApplicationDeployer
                 WorkingDirectory = workingDirectory
             };
 
-            Logger.LogInformation($"Working directory {workingDirectory}");
-            Logger.LogInformation($"{Directory.Exists(workingDirectory)}");
-            Logger.LogInformation($"Filename {executableName}");
-            Logger.LogInformation($"{File.Exists(executableName)}");
-            Logger.LogInformation($"Arguments {executableArgs}");
+            Logger.LogInformation("Working directory {workingDirectory}", workingDirectory);
+            Logger.LogInformation("WorkingDirectoryExists {exists}", Directory.Exists(workingDirectory));
+            Logger.LogInformation("Filename {executableName}", executableName);
+            Logger.LogInformation("ExecutableExists {exists}", File.Exists(executableName));
+            Logger.LogInformation("Arguments {executableArgs}", executableArgs);
 
             AddEnvironmentVariablesToProcess(startInfo, DeploymentParameters.EnvironmentVariables);
 
@@ -178,16 +178,16 @@ public class SelfHostDeployer : ApplicationDeployer
             }
             catch (Exception ex)
             {
-                Logger.LogError("Error occurred while starting the process. Exception: {exception}", ex.ToString());
+                Logger.LogError(ex, "Error starting process");
             }
 
             if (HostProcess.HasExited)
             {
-                Logger.LogError("Host process {processName} {pid} exited with code {exitCode} or failed to start.", startInfo.FileName, HostProcess.Id, HostProcess.ExitCode);
+                Logger.LogError("Host process {processName} {pid} exited with code {exitCode} or failed to start", startInfo.FileName, HostProcess.Id, HostProcess.ExitCode);
                 throw new Exception("Failed to start host");
             }
 
-            Logger.LogInformation("Started {fileName}. Process Id : {processId}", startInfo.FileName, HostProcess.Id);
+            Logger.LogInformation("Started {fileName} ProcessId {processId}", startInfo.FileName, HostProcess.Id);
 
             // Host may not write startup messages, in which case assume it started
             if (DeploymentParameters.StatusMessagesEnabled)

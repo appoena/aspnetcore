@@ -904,7 +904,7 @@ internal sealed class Http2Utilities : IHttpStreamHeadersHandler
         Assert.Equal(expectedStreamId, headersFrame.StreamId);
         Assert.True((headersFrame.Flags & (byte)Http2HeadersFrameFlags.END_HEADERS) != 0);
         Assert.Equal(endStream, (headersFrame.Flags & (byte)Http2HeadersFrameFlags.END_STREAM) != 0);
-        Logger.LogInformation("Received headers in a single frame.");
+        logger.LogInformation("received headers in a single frame");
 
         ResetHeaders();
         DecodeHeaders(headersFrame);

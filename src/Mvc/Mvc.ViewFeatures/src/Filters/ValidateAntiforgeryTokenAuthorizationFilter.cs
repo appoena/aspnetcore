@@ -38,7 +38,7 @@ internal partial class ValidateAntiforgeryTokenAuthorizationFilter : IAsyncAutho
             }
             catch (AntiforgeryValidationException exception)
             {
-                Log.AntiforgeryTokenInvalid(_logger, exception.Message, exception);
+                Log.AntiforgeryTokenInvalid(_logger, exception);
                 context.Result = new AntiforgeryValidationFailedResult();
             }
         }

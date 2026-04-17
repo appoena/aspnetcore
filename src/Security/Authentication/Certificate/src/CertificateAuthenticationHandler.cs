@@ -121,7 +121,7 @@ internal sealed class CertificateAuthenticationHandler : AuthenticationHandler<C
         if (isCertificateSelfSigned &&
             !Options.AllowedCertificateTypes.HasFlag(CertificateTypes.SelfSigned))
         {
-            Logger.CertificateRejected("Self signed", clientCertificate.Subject);
+            Logger.CertificateRejected("Self signed", clientCertificate.Thumbprint);
             return AuthenticateResults.NoSelfSigned;
         }
 
@@ -130,7 +130,7 @@ internal sealed class CertificateAuthenticationHandler : AuthenticationHandler<C
         if (!isCertificateSelfSigned &&
             !Options.AllowedCertificateTypes.HasFlag(CertificateTypes.Chained))
         {
-            Logger.CertificateRejected("Chained", clientCertificate.Subject);
+            Logger.CertificateRejected("Chained", clientCertificate.Thumbprint);
             return AuthenticateResults.NoChainedCertificates;
         }
 
@@ -150,7 +150,7 @@ internal sealed class CertificateAuthenticationHandler : AuthenticationHandler<C
                 {
                     chainErrors.Add($"{validationFailure.Status} {validationFailure.StatusInformation}");
                 }
-                Logger.CertificateFailedValidation(clientCertificate.Subject, chainErrors);
+                Logger.CertificateFailedValidation(clientCertificate.Thumbprint, chainErrors);
                 return AuthenticateResults.InvalidClientCertificate;
             }
         }

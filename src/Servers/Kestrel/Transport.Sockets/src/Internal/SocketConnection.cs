@@ -119,7 +119,7 @@ internal sealed partial class SocketConnection : TransportConnection
         }
         catch (Exception ex)
         {
-            _logger.LogError(0, ex, $"Unexpected exception in {nameof(SocketConnection)}.{nameof(Start)}.");
+            _logger.LogError(0, ex, "Unexpected exception in {Connection} {Method}", nameof(SocketConnection), nameof(Start));
         }
         finally
         {
@@ -414,7 +414,7 @@ internal sealed partial class SocketConnection : TransportConnection
         }
         catch (Exception ex)
         {
-            _logger.LogError(0, ex, $"Unexpected exception in {nameof(SocketConnection)}.{nameof(CancelConnectionClosedToken)}.");
+            _logger.LogError(0, ex, "Unexpected exception in {Connection} {Method}", nameof(SocketConnection), nameof(CancelConnectionClosedToken));
         }
     }
 

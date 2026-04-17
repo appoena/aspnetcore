@@ -130,7 +130,7 @@ internal sealed class LoginModel<TUser> : LoginModel where TUser : class
             var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
             if (result.Succeeded)
             {
-                _logger.LogInformation(LoggerEventIds.UserLogin, "User logged in.");
+                _logger.LogInformation(LoggerEventIds.UserLogin, "User logged in");
                 return LocalRedirect(returnUrl);
             }
             if (result.RequiresTwoFactor)

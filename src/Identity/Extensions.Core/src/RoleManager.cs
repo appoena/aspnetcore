@@ -410,7 +410,7 @@ public class RoleManager<TRole> : IDisposable where TRole : class
         {
             if (Logger.IsEnabled(LogLevel.Warning))
             {
-                Logger.LogWarning(LoggerEventIds.RoleValidationFailed, "Role {roleId} validation failed: {errors}.", await GetRoleIdAsync(role).ConfigureAwait(false), string.Join(";", errors.Select(e => e.Code)));
+                Logger.LogWarning(LoggerEventIds.RoleValidationFailed, "Role {roleId} validation failed errors {errors}", await GetRoleIdAsync(role).ConfigureAwait(false), errors.Select(e => e.Code).ToArray());
             }
             return IdentityResult.Failed(errors);
         }

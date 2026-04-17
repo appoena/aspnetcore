@@ -98,7 +98,7 @@ internal sealed partial class DefaultInMemoryCircuitPersistenceProvider : ICircu
 
     public Task<PersistedCircuitState> RestoreCircuitAsync(CircuitId circuitId, CancellationToken cancellation = default)
     {
-        Log.CircuitResumeStarted(_logger, circuitId);
+        _logger.LogInformation("circuit resume started {CircuitId}", circuitId);
 
         lock (_lock)
         {

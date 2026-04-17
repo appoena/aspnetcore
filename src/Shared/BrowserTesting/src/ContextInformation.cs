@@ -31,7 +31,7 @@ public class ContextInformation
         var logger = _factory.CreateLogger<PageInformation>();
         if (_harPath != null)
         {
-            logger.LogInformation($"Network trace will be saved at '{_harPath}'");
+            logger.LogInformation("Network trace path {HarPath}", _harPath);
         }
 
         var pageInfo = new PageInformation(page, logger);

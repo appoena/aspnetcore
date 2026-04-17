@@ -111,7 +111,7 @@ public class InProcessTestServer<TStartup> : InProcessTestServer
                 .UseContentRoot(Directory.GetCurrentDirectory());
             }).Build();
 
-        _logger.LogInformation("Starting test server...");
+        _logger.LogInformation("StartTestServer");
         var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         try
         {
@@ -123,7 +123,7 @@ public class InProcessTestServer<TStartup> : InProcessTestServer
             throw new TimeoutException($"Timed out waiting for application to start.{Environment.NewLine}Startup Logs:{Environment.NewLine}{RenderLogs(logs)}");
         }
 
-        _logger.LogInformation("Test Server started");
+        _logger.LogInformation("TestServerStarted");
 
         // Get the URL from the server
         _url = _host.Services.GetService<IServer>().Features.Get<IServerAddressesFeature>().Addresses.Single();
@@ -131,7 +131,7 @@ public class InProcessTestServer<TStartup> : InProcessTestServer
         _lifetime = _host.Services.GetRequiredService<IHostApplicationLifetime>();
         _lifetime.ApplicationStopped.Register(() =>
         {
-            _logger.LogInformation("Test server shut down");
+            _logger.LogInformation("TestServerShutdown");
             _logToken?.Dispose();
         });
     }
@@ -159,7 +159,7 @@ public class InProcessTestServer<TStartup> : InProcessTestServer
         try
         {
             _extraDisposable?.Dispose();
-            _logger.LogInformation("Start shutting down test server");
+            _logger.LogInformation("TestServerShutdownStart");
         }
         finally
         {

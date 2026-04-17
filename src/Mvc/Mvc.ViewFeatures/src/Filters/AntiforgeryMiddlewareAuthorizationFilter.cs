@@ -21,7 +21,7 @@ internal sealed partial class AntiforgeryMiddlewareAuthorizationFilter(ILogger<A
             var antiforgeryValidationFeature = context.HttpContext.Features.Get<IAntiforgeryValidationFeature>();
             if (antiforgeryValidationFeature is { IsValid: false })
             {
-                Log.AntiforgeryTokenInvalid(_logger, antiforgeryValidationFeature.Error!.Message, antiforgeryValidationFeature.Error!);
+                Log.AntiforgeryTokenInvalid(_logger, antiforgeryValidationFeature.Error!);
                 context.Result = new AntiforgeryValidationFailedResult();
             }
         }

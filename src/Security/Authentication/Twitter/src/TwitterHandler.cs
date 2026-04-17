@@ -300,7 +300,7 @@ public partial class TwitterHandler : RemoteAuthenticationHandler<TwitterOptions
 
         if (!response.IsSuccessStatusCode)
         {
-            Logger.LogError("AccessToken request failed with a status code of " + response.StatusCode);
+            Logger.LogError("AccessToken request failed status code {StatusCode}", response.StatusCode);
             await EnsureTwitterRequestSuccess(response); // throw
         }
 
@@ -325,7 +325,7 @@ public partial class TwitterHandler : RemoteAuthenticationHandler<TwitterOptions
 
         if (!response.IsSuccessStatusCode)
         {
-            Logger.LogError("Email request failed with a status code of " + response.StatusCode);
+            Logger.LogError("Email request failed status code {StatusCode}", response.StatusCode);
             await EnsureTwitterRequestSuccess(response); // throw
         }
         var responseText = await response.Content.ReadAsStringAsync(Context.RequestAborted);

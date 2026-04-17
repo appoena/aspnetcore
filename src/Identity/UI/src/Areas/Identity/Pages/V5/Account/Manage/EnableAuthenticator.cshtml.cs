@@ -142,7 +142,7 @@ internal sealed class EnableAuthenticatorModel<TUser> : EnableAuthenticatorModel
 
         await _userManager.SetTwoFactorEnabledAsync(user, true);
         await _userManager.GetUserIdAsync(user);
-        _logger.LogInformation(LoggerEventIds.TwoFAEnabled, "User has enabled 2FA with an authenticator app.");
+        _logger.LogInformation(LoggerEventIds.TwoFAEnabled, "User enabled 2FA with authenticator app");
 
         StatusMessage = "Your authenticator app has been verified.";
 

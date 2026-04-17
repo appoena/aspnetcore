@@ -44,7 +44,7 @@ internal sealed class SpaProxyLaunchManager : IDisposable
             {
                 if (_logger.IsEnabled(LogLevel.Information))
                 {
-                    _logger.LogInformation($"No SPA development server running at {_options.ServerUrl} found.");
+                    _logger.LogInformation("No SPA development server running at {serverUrl} found", _options.ServerUrl);
                 }
                 _launchTask = UpdateStatus(StartSpaProcessAndProbeForLiveness(cancellationToken));
             }
@@ -58,7 +58,7 @@ internal sealed class SpaProxyLaunchManager : IDisposable
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "There was an error trying to launch the SPA proxy.");
+                _logger.LogError(ex, "Error launching SPA proxy");
             }
             finally
             {
@@ -86,7 +86,7 @@ internal sealed class SpaProxyLaunchManager : IDisposable
               exception is TaskCanceledException ||
               exception is OperationCanceledException)
         {
-            _logger.LogDebug(exception, "Failed to connect to the SPA Development proxy.");
+            _logger.LogDebug(exception, "Failed to connect to SPA development proxy");
             return false;
         }
     }
@@ -117,7 +117,7 @@ internal sealed class SpaProxyLaunchManager : IDisposable
               exception is TaskCanceledException ||
               exception is OperationCanceledException)
         {
-            _logger.LogDebug(exception, "Failed to connect to the SPA Development proxy.");
+            _logger.LogError(exception, "Failed to connect to SPA Development proxy");
             return false;
         }
     }
@@ -150,19 +150,19 @@ internal sealed class SpaProxyLaunchManager : IDisposable
         {
             if (_logger.IsEnabled(LogLevel.Error))
             {
-                _logger.LogError($"Couldn't start the SPA development server with command '{_options.LaunchCommand}'.");
+                _logger.LogError("Could not start SPA development server with command {launchCommand}", _options.LaunchCommand);
             }
         }
         else if (!livenessProbeSucceeded)
         {
             if (_logger.IsEnabled(LogLevel.Error))
             {
-                _logger.LogError($"Unable to connect to the SPA development server at '{_options.ServerUrl}'.");
+                _logger.LogError("Unable to connect to SPA development server at {serverUrl}", _options.ServerUrl);
             }
         }
         else if (_logger.IsEnabled(LogLevel.Information))
         {
-            _logger.LogInformation($"SPA development server running at '{_options.ServerUrl}'");
+            _logger.LogInformation("SPA development server running at {serverUrl}", _options.ServerUrl);
         }
     }
 
@@ -211,7 +211,7 @@ internal sealed class SpaProxyLaunchManager : IDisposable
         }
         catch (Exception exception)
         {
-            _logger.LogError(exception, $"Failed to launch the SPA development server '{_options.LaunchCommand}'.");
+            _logger.LogError(exception, "Failed to launch SPA development server {launchCommand}", _options.LaunchCommand);
         }
     }
 
@@ -257,7 +257,7 @@ catch
         {
             if (_logger.IsEnabled(LogLevel.Debug))
             {
-                _logger.LogDebug($"Watch process '{stopProcess}' started.");
+                _logger.LogDebug("Watch process {@stopProcess} started", stopProcess);
             }
         }
     }

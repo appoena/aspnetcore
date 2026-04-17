@@ -74,7 +74,7 @@ public partial class WebSocketMiddleware
                     {
                         if (_logger.IsEnabled(LogLevel.Debug))
                         {
-                            _logger.LogDebug("Request origin {Origin} is not in the list of allowed origins.", originHeader.ToString());
+                            _logger.LogDebug("request origin not allowed origin {Origin}", originHeader);
                         }
                         context.Response.StatusCode = StatusCodes.Status403Forbidden;
                         return Task.CompletedTask;

@@ -66,7 +66,7 @@ internal partial class RuntimeViewCompiler : IViewCompiler
 
         foreach (var precompiledView in precompiledViews)
         {
-            Log.ViewCompilerLocatedCompiledView(_logger, precompiledView.RelativePath);
+            Log.ViewCompilerLocatedCompiledView(_logger, Path.GetFileName(precompiledView.RelativePath));
 
             if (!_precompiledViews.ContainsKey(precompiledView.RelativePath))
             {
@@ -123,7 +123,7 @@ internal partial class RuntimeViewCompiler : IViewCompiler
 
             if (_precompiledViews.TryGetValue(normalizedPath, out var precompiledView))
             {
-                Log.ViewCompilerLocatedCompiledViewForPath(_logger, normalizedPath);
+                Log.ViewCompilerLocatedCompiledViewForPath(_logger, Path.GetFileName(normalizedPath));
                 item = CreatePrecompiledWorkItem(normalizedPath, precompiledView);
             }
             else
@@ -171,7 +171,7 @@ internal partial class RuntimeViewCompiler : IViewCompiler
                 return taskSource.Task;
             }
 
-            Log.ViewCompilerInvalidatingCompiledFile(_logger, item.NormalizedPath);
+            Log.ViewCompilerInvalidatingCompiledFile(_logger, Path.GetFileName(item.NormalizedPath));
             try
             {
                 var descriptor = CompileAndEmit(normalizedPath);
@@ -243,7 +243,7 @@ internal partial class RuntimeViewCompiler : IViewCompiler
         var projectItem = _projectEngine.FileSystem.GetItem(normalizedPath, fileKind: null);
         if (!projectItem.Exists)
         {
-            Log.ViewCompilerCouldNotFindFileAtPath(_logger, normalizedPath);
+            Log.ViewCompilerCouldNotFindFileAtPath(_logger, Path.GetFileName(normalizedPath));
 
             // If the file doesn't exist, we can't do compilation right now - we still want to cache
             // the fact that we tried. This will allow us to re-trigger compilation if the view file
@@ -264,7 +264,7 @@ internal partial class RuntimeViewCompiler : IViewCompiler
             };
         }
 
-        Log.ViewCompilerFoundFileToCompile(_logger, normalizedPath);
+        Log.ViewCompilerFoundFileToCompile(_logger, Path.GetFileName(normalizedPath));
 
         GetChangeTokensFromImports(expirationTokens, projectItem);
 
@@ -332,7 +332,7 @@ internal partial class RuntimeViewCompiler : IViewCompiler
 
     internal Assembly CompileAndEmit(RazorCodeDocument codeDocument, string generatedCode)
     {
-        Log.GeneratedCodeToAssemblyCompilationStart(_logger, codeDocument.Source.FilePath);
+        Log.GeneratedCodeToAssemblyCompilationStart(_logger, Path.GetFileName(codeDocument.Source.FilePath));
 
         var startTimestamp = _logger.IsEnabled(LogLevel.Debug) ? Stopwatch.GetTimestamp() : 0;
 
@@ -363,7 +363,7 @@ internal partial class RuntimeViewCompiler : IViewCompiler
             pdbStream?.Seek(0, SeekOrigin.Begin);
 
             var assembly = Assembly.Load(assemblyStream.ToArray(), pdbStream?.ToArray());
-            Log.GeneratedCodeToAssemblyCompilationEnd(_logger, codeDocument.Source.FilePath, startTimestamp);
+            Log.GeneratedCodeToAssemblyCompilationEnd(_logger, Path.GetFileName(codeDocument.Source.FilePath), startTimestamp);
 
             return assembly;
         }

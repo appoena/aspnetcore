@@ -152,7 +152,7 @@ internal sealed partial class ComponentHub : Hub
             // Returning the secret here so the client can reconnect.
             //
             // Logging the secret and circuit ID here so we can associate them with just logs (if TRACE level is on).
-            Log.CreatedCircuit(_logger, circuitHost.CircuitId, circuitHost.CircuitId.Secret, Context.ConnectionId);
+            Log.CreatedCircuit(_logger, circuitHost.CircuitId, "[REDACTED_CIRCUIT_SECRET]", Context.ConnectionId);
             return circuitHost.CircuitId.Secret;
         }
         catch (Exception ex)
@@ -224,7 +224,7 @@ internal sealed partial class ComponentHub : Hub
         if (!_circuitIdFactory.TryParseCircuitId(circuitIdSecret, out var circuitId))
         {
             // Invalid id.
-            Log.InvalidCircuitId(_logger, circuitIdSecret);
+            Log.InvalidCircuitId(_logger, "[REDACTED_CIRCUIT_SECRET]");
             return false;
         }
 
@@ -289,7 +289,7 @@ internal sealed partial class ComponentHub : Hub
         if (!_circuitIdFactory.TryParseCircuitId(circuitIdSecret, out var circuitId))
         {
             // Invalid id.
-            Log.ResumeInvalidCircuitId(_logger, circuitIdSecret);
+            Log.ResumeInvalidCircuitId(_logger);
             return null;
         }
 
@@ -407,7 +407,7 @@ internal sealed partial class ComponentHub : Hub
             // Returning the secret here so the client can reconnect.
             //
             // Logging the secret and circuit ID here so we can associate them with just logs (if TRACE level is on).
-            Log.CreatedCircuit(_logger, circuitHost.CircuitId, circuitHost.CircuitId.Secret, Context.ConnectionId);
+            Log.CreatedCircuit(_logger, circuitHost.CircuitId, Context.ConnectionId);
 
             return circuitHost.CircuitId.Secret;
         }

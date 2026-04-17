@@ -233,7 +233,7 @@ public class HubConnection implements AutoCloseable {
         this.state.lock.lock();
         try {
             if (this.state.getHubConnectionState() != HubConnectionState.DISCONNECTED) {
-                logger.debug("The connection is in the '{}' state. Waiting for in-progress start to complete or completing this start immediately.", this.state.getHubConnectionState());
+                logger.debug("connection state {} waiting for in progress start", this.state.getHubConnectionState());
                 return this.state.getConnectionStateUnsynchronized(false).startTask;
             }
 
@@ -266,7 +266,7 @@ public class HubConnection implements AutoCloseable {
             }
 
             negotiate.flatMapCompletable(negotiateResponse -> {
-                logger.debug("Starting HubConnection.");
+                logger.debug("starting hub connection");
                 Transport transport = customTransport;
                 if (transport == null) {
                     Single<String> tokenProvider = negotiateResponse.getAccessToken() != null ? Single.just(negotiateResponse.getAccessToken()) : accessTokenProvider;
@@ -322,7 +322,7 @@ public class HubConnection implements AutoCloseable {
                                         return Completable.error(new RuntimeException("Connection closed while waiting for handshake."));
                                     }
                                     this.state.changeState(HubConnectionState.CONNECTING, HubConnectionState.CONNECTED);
-                                    logger.info("HubConnection started.");
+                                    logger.info("hub connection started");
                                     connectionState.resetServerTimeout();
                                     // Don't send pings if we're using long polling.
                                     if (negotiateResponse.getChosenTransport() != TransportEnum.LONG_POLLING) {
@@ -429,12 +429,12 @@ public class HubConnection implements AutoCloseable {
 
             if (errorMessage != null) {
                 connectionState.stopError = errorMessage;
-                logger.error("HubConnection disconnected with an error: {}.", errorMessage);
+                logger.error("HubConnection disconnected with error {}", errorMessage);
             } else {
                 if (this.state.getHubConnectionState() == HubConnectionState.CONNECTED) {
                     sendHubMessageWithLock(new CloseMessage());
                 }
-                logger.debug("Stopping HubConnection.");
+                logger.debug("stopping hub connection");
             }
 
             startTask = connectionState.startTask;
@@ -473,11 +473,11 @@ public class HubConnection implements AutoCloseable {
         }
 
         for (HubMessage message : messages) {
-            logger.debug("Received message of type {}.", message.getMessageType());
+            logger.debug("Received message of type {}", message.getMessageType());
             switch (message.getMessageType()) {
                 case INVOCATION_BINDING_FAILURE:
                     InvocationBindingFailureMessage msg = (InvocationBindingFailureMessage)message;
-                    logger.error("Failed to bind arguments received in invocation '{}' of '{}'.", msg.getInvocationId(), msg.getTarget(), msg.getException());
+                    logger.error("failed to bind arguments received in invocation {} of {}", msg.getInvocationId(), msg.getTarget(), msg.getException());
 
                     if (msg.getInvocationId() != null) {
                         sendHubMessageWithLock(new CompletionMessage(null, msg.getInvocationId(),
@@ -487,14 +487,14 @@ public class HubConnection implements AutoCloseable {
                 case STREAM_BINDING_FAILURE:
                     // The server can't receive a response, so we just drop the message and log
                     StreamBindingFailureMessage streamError = (StreamBindingFailureMessage)message;
-                    logger.error("Failed to bind argument received in stream '{}'.", streamError.getInvocationId(), streamError.getException());
+                    logger.error("Failed to bind argument received in stream {}", streamError.getInvocationId(), streamError.getException());
                     break;
                 case INVOCATION:
                     InvocationMessage invocationMessage = (InvocationMessage) message;
                     connectionState.dispatchInvocation(invocationMessage);
                     break;
                 case CLOSE:
-                    logger.info("Close message received from server.");
+                    logger.info("close message received from server");
                     CloseMessage closeMessage = (CloseMessage) message;
                     stop(closeMessage.getError());
                     break;
@@ -505,7 +505,7 @@ public class HubConnection implements AutoCloseable {
                     CompletionMessage completionMessage = (CompletionMessage)message;
                     InvocationRequest irq = connectionState.tryRemoveInvocation(completionMessage.getInvocationId());
                     if (irq == null) {
-                        logger.warn("Dropped unsolicited Completion message for invocation '{}'.", completionMessage.getInvocationId());
+                        logger.warn("Dropped unsolicited Completion message for invocation {}", completionMessage.getInvocationId());
                         continue;
                     }
                     irq.complete(completionMessage);
@@ -514,7 +514,7 @@ public class HubConnection implements AutoCloseable {
                     StreamItem streamItem = (StreamItem)message;
                     InvocationRequest streamInvocationRequest = connectionState.getInvocation(streamItem.getInvocationId());
                     if (streamInvocationRequest == null) {
-                        logger.warn("Dropped unsolicited Completion message for invocation '{}'.", streamItem.getInvocationId());
+                        logger.warn("dropped unsolicited completion message for invocation {}", streamItem.getInvocationId());
                         continue;
                     }
 
@@ -522,7 +522,7 @@ public class HubConnection implements AutoCloseable {
                     break;
                 case STREAM_INVOCATION:
                 case CANCEL_INVOCATION:
-                    logger.error("This client does not support {} messages.", message.getMessageType());
+                    logger.error("client does not support {} messages", message.getMessageType());
 
                     throw new UnsupportedOperationException(String.format("The message type %s is not supported yet.", message.getMessageType()));
             }
@@ -557,14 +557,14 @@ public class HubConnection implements AutoCloseable {
             }
             if (errorMessage != null) {
                 exception = new RuntimeException(errorMessage);
-                logger.error("HubConnection disconnected with an error {}.", errorMessage);
+                logger.error("hub connection disconnected with error {}", errorMessage);
             }
 
             this.state.setConnectionState(null);
             connectionState.cancelOutstandingInvocations(exception);
             connectionState.close();
 
-            logger.info("HubConnection stopped.");
+            logger.info("hub connection stopped");
             // We can be in the CONNECTING or CONNECTED state here, depending on if the handshake response was received or not.
             // connectionState.close() above will exit the Start call with an error if it's still running
             this.state.changeState(HubConnectionState.DISCONNECTED);
@@ -578,7 +578,7 @@ public class HubConnection implements AutoCloseable {
                 try {
                     callback.invoke(exception);
                 } catch (Exception ex) {
-                    logger.warn("Invoking 'onClosed' method failed:", ex);
+                    logger.warn("invoking onClosed method failed", ex);
                 }
             }
         }
@@ -829,11 +829,11 @@ public class HubConnection implements AutoCloseable {
             }
             ByteBuffer serializedMessage = protocol.writeMessage(message);
             if (message.getMessageType() == HubMessageType.INVOCATION) {
-                logger.debug("Sending {} message '{}'.", message.getMessageType().name(), ((InvocationMessage)message).getInvocationId());
+                logger.debug("Sending {} message {}", message.getMessageType().name(), ((InvocationMessage) message).getInvocationId());
             } else  if (message.getMessageType() == HubMessageType.STREAM_INVOCATION) {
-                logger.debug("Sending {} message '{}'.", message.getMessageType().name(), ((StreamInvocationMessage)message).getInvocationId());
+                logger.debug("Sending {} message {}", message.getMessageType().name(), ((StreamInvocationMessage) message).getInvocationId());
             } else {
-                logger.debug("Sending {} message.", message.getMessageType().name());
+                logger.debug("Sending {} message", message.getMessageType().name());
             }
 
             ConnectionState connectionState = this.state.getConnectionStateUnsynchronized(false);
@@ -851,7 +851,7 @@ public class HubConnection implements AutoCloseable {
      */
     public void remove(String name) {
         handlers.remove(name);
-        logger.trace("Removing handlers for client method: {}.", name);
+        logger.trace("removing handlers for client method {}", name);
     }
 
     /**
@@ -1380,7 +1380,7 @@ public class HubConnection implements AutoCloseable {
 
     private Subscription registerHandler(String target, Object action, Type... types) {
         InvocationHandler handler = handlers.put(target, action, types);
-        logger.debug("Registering handler for client method: '{}'.", target);
+        logger.debug("Registering handler for client method {}", target);
         return new Subscription(handlers, handler, target);
     }
 
@@ -1484,7 +1484,7 @@ public class HubConnection implements AutoCloseable {
                             sendHubMessageWithLock(PingMessage.getInstance());
                         }
                     } catch (Exception e) {
-                        logger.warn("Error sending ping: {}.", e.getMessage());
+                        logger.warn("Error sending ping", e);
                         // The connection is probably in a bad or closed state now, cleanup the timer so
                         // it stops triggering
                         pingTimer.cancel();
@@ -1519,7 +1519,7 @@ public class HubConnection implements AutoCloseable {
                 }
                 if (handshakeResponse.getHandshakeError() != null) {
                     String errorMessage = "Error in handshake " + handshakeResponse.getHandshakeError();
-                    logger.error(errorMessage);
+                    logger.error("HubConnection error {}", errorMessage);
                     RuntimeException exception = new RuntimeException(errorMessage);
                     errorHandshake(exception);
                     throw exception;
@@ -1583,7 +1583,7 @@ public class HubConnection implements AutoCloseable {
                     sendHubMessageWithLock(new CompletionMessage(null, invocationMessage.getInvocationId(),
                         null, "Client did not provide a result."));
                 } else {
-                    logger.warn("Failed to find handler for '{}' method.", invocationMessage.getTarget());
+                    logger.warn("Failed to find handler for method {}", invocationMessage.getTarget());
                 }
                 return;
             }
@@ -1601,7 +1601,7 @@ public class HubConnection implements AutoCloseable {
                         ((ActionBase)action).invoke(invocationMessage.getArguments()).blockingAwait();
                     }
                 } catch (Exception e) {
-                    logger.error("Invoking client side method '{}' failed:", invocationMessage.getTarget(), e);
+                    logger.error("invoking client side method {} failed", invocationMessage.getTarget(), e);
                     if (handler.getHasResult()) {
                         resultException = e;
                     }
@@ -1616,12 +1616,12 @@ public class HubConnection implements AutoCloseable {
                     sendHubMessageWithLock(new CompletionMessage(null, invocationMessage.getInvocationId(),
                         result, null));
                 } else {
-                    logger.warn("Failed to find a value returning handler for '{}' method. Sending error to server.", invocationMessage.getTarget());
+                    logger.warn("failed to find value returning handler for method {} sending error to server", invocationMessage.getTarget());
                     sendHubMessageWithLock(new CompletionMessage(null, invocationMessage.getInvocationId(),
                         null, "Client did not provide a result."));
                 }
             } else if (hasResult) {
-                logger.warn("Result given for '{}' method but server is not expecting a result.", invocationMessage.getTarget());
+                logger.warn("Result given for method {} server not expecting result", invocationMessage.getTarget());
             }
         }
 
@@ -1639,7 +1639,7 @@ public class HubConnection implements AutoCloseable {
         public List<Type> getParameterTypes(String methodName) {
             List<InvocationHandler> handlers = connection.handlers.get(methodName);
             if (handlers == null) {
-                logger.warn("Failed to find handler for '{}' method.", methodName);
+                logger.warn("Failed to find handler for method {}", methodName);
                 return emptyArray;
             }
 
@@ -1710,7 +1710,7 @@ public class HubConnection implements AutoCloseable {
         public void changeState(HubConnectionState from, HubConnectionState to) {
             this.lock.lock();
             try {
-                logger.debug("The HubConnection is attempting to transition from the {} state to the {} state.", from, to);
+                logger.debug("HubConnection attempting transition from {} state to {} state", from, to);
                 if (this.hubConnectionState != from) {
                     logger.debug("The HubConnection failed to transition from the {} state to the {} state because it was actually in the {} state.",
                         from, to, this.hubConnectionState);
@@ -1727,7 +1727,7 @@ public class HubConnection implements AutoCloseable {
         public void changeState(HubConnectionState to) {
             this.lock.lock();
             try {
-                logger.debug("The HubConnection is transitioning from the {} state to the {} state.", this.hubConnectionState, to);
+                logger.debug("HubConnection transitioning from {} state to {} state", this.hubConnectionState, to);
                 this.hubConnectionState = to;
             } finally {
                 this.lock.unlock();

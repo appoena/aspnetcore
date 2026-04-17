@@ -453,7 +453,7 @@ internal sealed class Http3Connection : IHttp3StreamLifetimeHandler, IRequestPro
                 catch (Http3PendingStreamException ex)
                 {
                     _unidentifiedStreams.Remove(ex.StreamId, out var stream);
-                    Log.Http3StreamAbort(CoreStrings.FormatUnidentifiedStream(ex.StreamId), Http3ErrorCode.StreamCreationError, new(ex.Message));
+                    Log.Http3StreamAbort(_context.ConnectionId, ex.StreamId, Http3ErrorCode.StreamCreationError, ex);
                 }
                 finally
                 {

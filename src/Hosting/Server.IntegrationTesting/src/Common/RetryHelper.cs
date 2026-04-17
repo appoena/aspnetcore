@@ -26,19 +26,19 @@ public class RetryHelper
         {
             if (cancellationToken.IsCancellationRequested)
             {
-                logger.LogInformation("Failed to connect, retry canceled.");
+                logger.LogInformation("Failed to connect retry canceled");
                 throw new OperationCanceledException("Failed to connect, retry canceled.", cancellationToken);
             }
 
             try
             {
-                logger.LogWarning("Retry count {retryCount}..", retry + 1);
+                logger.LogWarning("Retry count {retryCount}", retry + 1);
                 var response = await retryBlock().ConfigureAwait(false);
 
                 if (response.StatusCode == HttpStatusCode.ServiceUnavailable)
                 {
                     // Automatically retry on 503. May be application is still booting.
-                    logger.LogWarning("Retrying a service unavailable error.");
+                    logger.LogWarning("Retrying service unavailable error");
                     continue;
                 }
 
@@ -48,21 +48,21 @@ public class RetryHelper
             {
                 if (retry == retryCount - 1)
                 {
-                    logger.LogError(0, exception, "Failed to connect, retry limit exceeded.");
+                    logger.LogError(0, exception, "Failed to connect retry limit exceeded");
                     throw;
                 }
                 else
                 {
                     if (exception is HttpRequestException || exception is WebException)
                     {
-                        logger.LogWarning("Failed to complete the request : {0}.", exception.Message);
+                        logger.LogWarning(exception, "Failed to complete request");
                         await Task.Delay(1 * 1000); //Wait for a while before retry.
                     }
                 }
             }
         }
 
-        logger.LogInformation("Failed to connect, retry limit exceeded.");
+        logger.LogInformation("Failed to connect retry limit exceeded");
         throw new OperationCanceledException("Failed to connect, retry limit exceeded.");
     }
 

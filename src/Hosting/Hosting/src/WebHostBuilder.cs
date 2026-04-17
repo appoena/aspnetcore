@@ -183,7 +183,7 @@ public class WebHostBuilder : IWebHostBuilder
             {
                 if (!assemblyNames.Add(assemblyName) && logger.IsEnabled(LogLevel.Warning))
                 {
-                    logger.LogWarning($"The assembly {assemblyName} was specified multiple times. Hosting startup assemblies should only be specified once.");
+                    logger.LogWarning("assembly specified multiple times assemblyName {AssemblyName}", assemblyName);
                 }
             }
 

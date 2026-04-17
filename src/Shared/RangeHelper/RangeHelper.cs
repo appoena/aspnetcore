@@ -40,14 +40,14 @@ internal static class RangeHelper
         var rawRangeHeader = context.Request.Headers.Range;
         if (StringValues.IsNullOrEmpty(rawRangeHeader))
         {
-            logger.LogTrace("Range header's value is empty.");
+            logger.LogTrace("RangeHeaderValueEmpty");
             return (false, null);
         }
 
         // Perf: Check for a single entry before parsing it
         if (rawRangeHeader.Count > 1 || (rawRangeHeader[0] ?? string.Empty).Contains(','))
         {
-            logger.LogDebug("Multiple ranges are not supported.");
+            logger.LogDebug("MultipleRangesNotSupported");
 
             // The spec allows for multiple ranges but we choose not to support them because the client may request
             // very strange ranges (e.g. each byte separately, overlapping ranges, etc.) that could negatively
@@ -58,7 +58,7 @@ internal static class RangeHelper
         var rangeHeader = requestHeaders.Range;
         if (rangeHeader == null)
         {
-            logger.LogDebug("Range header's value is invalid.");
+            logger.LogDebug("RangeHeaderValueInvalid");
             // Invalid
             return (false, null);
         }

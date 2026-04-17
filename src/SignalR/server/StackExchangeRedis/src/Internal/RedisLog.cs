@@ -70,7 +70,7 @@ internal static partial class RedisLog
         if (logger.IsEnabled(LogLevel.Debug))
         {
             // We tag it with EventId 100 though so it can be pulled out of logs easily.
-            logger.LogDebug(new EventId(100, "RedisConnectionLog"), message);
+            logger.LogDebug(new EventId(100, "RedisConnectionLog"), "{RedisMessage}", message);
         }
     }
 }

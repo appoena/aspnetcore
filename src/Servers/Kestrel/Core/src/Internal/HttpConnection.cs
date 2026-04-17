@@ -244,7 +244,7 @@ internal sealed class HttpConnection : ITimeoutHandler
 
         if (error != null)
         {
-            Log.LogError(0, error);
+            Log.LogError(new EventId(0), error, "error processing connection");
             return HttpProtocols.None;
         }
 

@@ -112,17 +112,17 @@ internal sealed class LoginWithRecoveryCodeModel<TUser> : LoginWithRecoveryCodeM
 
         if (result.Succeeded)
         {
-            _logger.LogInformation(LoggerEventIds.UserLoginWithRecoveryCode, "User logged in with a recovery code.");
+            _logger.LogInformation(LoggerEventIds.UserLoginWithRecoveryCode, "User logged in with a recovery code");
             return LocalRedirect(returnUrl ?? Url.Content("~/"));
         }
         if (result.IsLockedOut)
         {
-            _logger.LogWarning("User account locked out.");
+            _logger.LogWarning("User account locked out");
             return RedirectToPage("./Lockout");
         }
         else
         {
-            _logger.LogWarning(LoggerEventIds.InvalidRecoveryCode, "Invalid recovery code entered.");
+            _logger.LogWarning(LoggerEventIds.InvalidRecoveryCode, "Invalid recovery code entered");
             ModelState.AddModelError(string.Empty, "Invalid recovery code entered.");
             return Page();
         }

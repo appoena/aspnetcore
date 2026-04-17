@@ -227,7 +227,7 @@ public abstract class AuthenticationHandler<TOptions> : IAuthenticationHandler w
             var ticket = result.Ticket;
             if (ticket?.Principal != null)
             {
-                Logger.AuthenticationSchemeAuthenticated(Scheme.Name);
+                _logger.LogInformation("authentication scheme authenticated {Scheme}", Scheme.Name);
             }
             else
             {
@@ -236,7 +236,7 @@ public abstract class AuthenticationHandler<TOptions> : IAuthenticationHandler w
         }
         else
         {
-            Logger.AuthenticationSchemeNotAuthenticatedWithFailure(Scheme.Name, result.Failure.Message);
+            Logger.LogWarning(result.Failure, "authentication scheme not authenticated with failure scheme {SchemeName}", Scheme.Name);
         }
         return result;
     }

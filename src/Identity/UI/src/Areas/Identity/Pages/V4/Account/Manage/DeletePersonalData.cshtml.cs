@@ -111,7 +111,7 @@ internal sealed class DeletePersonalDataModel<TUser> : DeletePersonalDataModel w
 
         await _signInManager.SignOutAsync();
 
-        _logger.LogInformation(LoggerEventIds.UserDeleted, "User deleted themselves.");
+        _logger.LogInformation(LoggerEventIds.UserDeleted, "User deleted account");
 
         return Redirect("~/");
     }

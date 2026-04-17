@@ -61,7 +61,7 @@ class LongPollingTransport implements Transport {
     @Override
     public Completable start(String url) {
         this.active = true;
-        logger.debug("Starting LongPolling transport.");
+        logger.debug("Starting LongPolling transport");
         this.url = url;
         pollUrl = url + "&_=" + System.currentTimeMillis();
         logger.debug("Polling {}.", pollUrl);
@@ -70,7 +70,7 @@ class LongPollingTransport implements Transport {
             request.addHeaders(headers);
             return this.pollingClient.get(pollUrl, request).flatMapCompletable(response -> {
                 if (response.getStatusCode() != 200) {
-                    logger.error("Unexpected response code {}.", response.getStatusCode());
+                    logger.error("Unexpected response code {}", response.getStatusCode());
                     this.active = false;
                     return Completable.error(new Exception("Failed to connect."));
                 } else {
@@ -98,13 +98,13 @@ class LongPollingTransport implements Transport {
     private void poll(String url) {
         if (this.active) {
             pollUrl = url + "&_=" + System.currentTimeMillis();
-            logger.debug("Polling {}.", pollUrl);
+            logger.debug("Polling {}", pollUrl);
             this.updateHeaderToken().andThen(Completable.defer(() -> {
                 HttpRequest request = new HttpRequest();
                 request.addHeaders(headers);
                 this.pollingClient.get(pollUrl, request).subscribe(response -> {
                     if (response.getStatusCode() == 204) {
-                        logger.info("LongPolling transport terminated by server.");
+                        logger.info("LongPolling transport terminated by server");
                         this.active = false;
                     } else if (response.getStatusCode() != 200) {
                         logger.error("Unexpected response code {}.", response.getStatusCode());
@@ -112,7 +112,7 @@ class LongPollingTransport implements Transport {
                         this.closeError = "Unexpected response code " + response.getStatusCode() + ".";
                     } else {
                         if (response.getContent() != null && response.getContent().hasRemaining()) {
-                            logger.debug("Message received.");
+                            logger.debug("Message received");
                             try {
                                 onReceiveThread.submit(() -> this.onReceive(response.getContent()));
                             // it's possible for stop to be called while a request is in progress, if stop throws it wont wait for
@@ -120,7 +120,7 @@ class LongPollingTransport implements Transport {
                             // get an unhandled RX error
                             } catch(Exception e) {}
                         } else {
-                            logger.debug("Poll timed out, reissuing.");
+                            logger.debug("Poll timed out reissuing");
                         }
                     }
                     receiveLoopSubject.onNext(url);
@@ -135,7 +135,7 @@ class LongPollingTransport implements Transport {
                 receiveLoopSubject.onError(e);
             });
         } else {
-            logger.debug("Long Polling transport polling complete.");
+            logger.debug("LongPolling transport poll complete");
             receiveLoopSubject.onComplete();
         }
     }
@@ -160,7 +160,7 @@ class LongPollingTransport implements Transport {
     @Override
     public void onReceive(ByteBuffer message) {
         this.onReceiveCallBack.invoke(message);
-        logger.debug("OnReceived callback has been invoked.");
+        logger.debug("OnReceived callback invoked");
     }
 
     @Override
@@ -190,7 +190,7 @@ class LongPollingTransport implements Transport {
     }
 
     private void cleanup(String error) {
-        logger.info("LongPolling transport stopped.");
+        logger.info("LongPolling transport stopped");
         if (this.onReceiveThread != null) {
             this.onReceiveThread.shutdown();
         }

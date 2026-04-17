@@ -56,7 +56,7 @@ internal sealed class SpaProxyMiddleware
         if (!await _spaProxyLaunchManager.IsSpaProxyRunning(context.RequestAborted))
         {
             _spaProxyLaunchManager.StartInBackground(_hostLifetime.ApplicationStopping);
-            _logger.LogInformation("SPA proxy is not ready. Returning temporary landing page.");
+            _logger.LogInformation("spa proxy not ready returning temporary landing page");
             context.Response.ContentType = "text/html";
 
             await using var writer = new StreamWriter(context.Response.Body, Encoding.UTF8);
@@ -66,7 +66,7 @@ internal sealed class SpaProxyMiddleware
         {
             if (_logger.IsEnabled(LogLevel.Information))
             {
-                _logger.LogInformation($"SPA proxy is ready. Redirecting to {_options.Value.GetRedirectUrl()}.");
+                _logger.LogInformation("spa proxy ready redirecting to {redirectUrl}", _options.Value.GetRedirectUrl());
             }
             context.Response.Redirect(_options.Value.GetRedirectUrl());
         }

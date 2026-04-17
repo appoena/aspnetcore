@@ -110,7 +110,7 @@ class OkHttpWebSocketWrapper extends WebSocketWrapper {
                 stateLock.unlock();
             }
 
-            logger.info("WebSocket closing with status code '{}' and reason '{}'.", code, reason);
+            logger.info("WebSocket closing statusCode {} reason {}", code, reason);
 
             // Only call onClose if connection is open
             if (isOpen) {
@@ -132,7 +132,7 @@ class OkHttpWebSocketWrapper extends WebSocketWrapper {
 
         @Override
         public void onFailure(WebSocket webSocket, Throwable t, Response response) {
-            logger.error("WebSocket closed from an error.", t);
+            logger.error("WebSocket closed from error", t);
 
             boolean isOpen = false;
             try {

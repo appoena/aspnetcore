@@ -84,7 +84,7 @@ public class WrappingLoggerFactory : ILoggerFactory
             sb.Append(formatter(state, exception));
             var message = sb.ToString();
 
-            _logger.Log(logLevel, eventId, message, exception, (s, ex) => s);
+            _logger.Log(logLevel, eventId, new { Message = message }, exception, (state, ex) => state?.ToString() ?? string.Empty);
         }
 
         public bool IsEnabled(LogLevel logLevel)

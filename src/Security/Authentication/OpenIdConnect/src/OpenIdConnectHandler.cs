@@ -241,7 +241,7 @@ public class OpenIdConnectHandler : RemoteAuthenticationHandler<OpenIdConnectOpt
                 properties.RedirectUri = OriginalPathBase + OriginalPath + Request.QueryString;
             }
         }
-        Logger.PostSignOutRedirect(properties.RedirectUri);
+        Logger.PostSignOutRedirect(properties.RedirectUri is null ? null : new Uri(properties.RedirectUri).Host);
 
         // Attach the identity token to the logout request when possible.
         message.IdTokenHint = await Context.GetTokenAsync(Options.SignOutScheme, OpenIdConnectParameterNames.IdToken);
@@ -374,7 +374,7 @@ public class OpenIdConnectHandler : RemoteAuthenticationHandler<OpenIdConnectOpt
             cookie = "(not set)";
         }
 
-        Logger.HandleChallenge(location.ToString(), cookie.ToString());
+        Logger.HandleChallenge(location: location.ToString(), cookiePresent: cookie != null);
     }
 
     private async Task HandleChallengeAsyncInternal(AuthenticationProperties properties)
@@ -388,7 +388,7 @@ public class OpenIdConnectHandler : RemoteAuthenticationHandler<OpenIdConnectOpt
         {
             properties.RedirectUri = OriginalPathBase + OriginalPath + Request.QueryString;
         }
-        Logger.PostAuthenticationLocalRedirect(properties.RedirectUri);
+        Logger.PostAuthenticationLocalRedirect(redirectUri: properties?.RedirectUri == null ? null : new Uri(properties.RedirectUri).GetLeftPart(UriPartial.Path));
 
         if (_configuration == null && Options.ConfigurationManager != null)
         {
@@ -523,7 +523,7 @@ public class OpenIdConnectHandler : RemoteAuthenticationHandler<OpenIdConnectOpt
             var redirectUri = message.CreateAuthenticationRequestUrl();
             if (!Uri.IsWellFormedUriString(redirectUri, UriKind.Absolute))
             {
-                Logger.InvalidAuthenticationRequestUrl(redirectUri);
+                Logger.InvalidAuthenticationRequestUrl(redirectUri is null ? null : new Uri(redirectUri).Host);
             }
 
             Response.Redirect(redirectUri);
@@ -994,11 +994,11 @@ public class OpenIdConnectHandler : RemoteAuthenticationHandler<OpenIdConnectOpt
         {
             if (string.IsNullOrEmpty(contentMediaType))
             {
-                Logger.LogDebug($"Unexpected token response format. Status Code: {(int)responseMessage.StatusCode}. Content-Type header is missing.");
+                Logger.LogDebug("Unexpected token response format status_code {StatusCode} content_type_missing", (int)responseMessage.StatusCode);
             }
             else if (!string.Equals(contentMediaType, "application/json", StringComparison.OrdinalIgnoreCase))
             {
-                Logger.LogDebug($"Unexpected token response format. Status Code: {(int)responseMessage.StatusCode}. Content-Type {responseMessage.Content.Headers.ContentType}.");
+                Logger.LogDebug("Unexpected token response format status_code {StatusCode} content_type {ContentType}", (int)responseMessage.StatusCode, responseMessage.Content.Headers.ContentType);
             }
         }
 
@@ -1203,7 +1203,7 @@ public class OpenIdConnectHandler : RemoteAuthenticationHandler<OpenIdConnectOpt
 
     private async Task<MessageReceivedContext> RunMessageReceivedEventAsync(OpenIdConnectMessage message, AuthenticationProperties? properties)
     {
-        Logger.MessageReceived(message.BuildRedirectUrl());
+        Logger.MessageReceived(redirectUrl: new Uri(message.BuildRedirectUrl()).GetLeftPart(UriPartial.Path));
         var context = new MessageReceivedContext(Context, Scheme, Options, properties)
         {
             ProtocolMessage = message,
@@ -1328,7 +1328,7 @@ public class OpenIdConnectHandler : RemoteAuthenticationHandler<OpenIdConnectOpt
 
     private async Task<UserInformationReceivedContext> RunUserInformationReceivedEventAsync(ClaimsPrincipal principal, AuthenticationProperties properties, OpenIdConnectMessage message, JsonDocument user)
     {
-        Logger.UserInformationReceived(user.ToString()!);
+        Logger.UserInformationReceived(user);
 
         var context = new UserInformationReceivedContext(Context, Scheme, Options, principal, properties)
         {
@@ -1382,7 +1382,7 @@ public class OpenIdConnectHandler : RemoteAuthenticationHandler<OpenIdConnectOpt
 #pragma warning disable CS0618 // Type or member is obsolete
         if (!Options.SecurityTokenValidator.CanReadToken(idToken))
         {
-            Logger.UnableToReadIdToken(idToken);
+            Logger.UnableToReadIdToken(idToken is null ? null : Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(idToken))));
             throw new SecurityTokenException(string.Format(CultureInfo.InvariantCulture, Resources.UnableToValidateToken, idToken));
         }
 #pragma warning restore CS0618 // Type or member is obsolete
@@ -1405,13 +1405,13 @@ public class OpenIdConnectHandler : RemoteAuthenticationHandler<OpenIdConnectOpt
         }
         else
         {
-            Logger.InvalidSecurityTokenType(validatedToken?.GetType().ToString());
+            Logger.InvalidSecurityTokenType(validatedTokenType: validatedToken?.GetType());
             throw new SecurityTokenException(string.Format(CultureInfo.InvariantCulture, Resources.ValidatedSecurityTokenNotJwt, validatedToken?.GetType()));
         }
 
         if (validatedToken == null)
         {
-            Logger.UnableToValidateIdToken(idToken);
+            Logger.UnableToValidateIdToken(idTokenHash: idToken == null ? null : Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(idToken))));
             throw new SecurityTokenException(string.Format(CultureInfo.InvariantCulture, Resources.UnableToValidateToken, idToken));
         }
 
@@ -1460,7 +1460,7 @@ public class OpenIdConnectHandler : RemoteAuthenticationHandler<OpenIdConnectOpt
 
         if (!validationResult.IsValid || validatedToken == null)
         {
-            Logger.UnableToValidateIdTokenFromHandler(idToken);
+            Logger.UnableToValidateIdTokenFromHandler(idToken is null ? null : Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(idToken))));
             throw new SecurityTokenException(string.Format(CultureInfo.InvariantCulture, Resources.UnableToValidateTokenFromHandler, idToken));
         }
 

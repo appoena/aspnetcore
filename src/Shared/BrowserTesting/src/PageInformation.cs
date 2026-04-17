@@ -43,7 +43,7 @@ public class PageInformation : IDisposable
             var path = _page.Video != null ? await _page.Video.PathAsync() : null;
             if (path != null)
             {
-                _logger.LogInformation($"Page video recorded at: {path}");
+                _logger.LogInformation("Page video recorded path {Path}", path);
             }
         }
         catch
@@ -64,7 +64,7 @@ public class PageInformation : IDisposable
     {
         try
         {
-            _logger.LogError(e.Failure);
+            _logger.LogError(e.Failure, "Operation failure");
         }
         catch
         {
@@ -77,7 +77,7 @@ public class PageInformation : IDisposable
         // There needs to be a bit of experimentation with this, but message should be a good start.
         try
         {
-            _logger.LogError(e);
+            _logger.LogError(e, "Error reading page information");
         }
         catch
         {
@@ -103,7 +103,7 @@ public class PageInformation : IDisposable
                 "error" => LogLevel.Error,
                 _ => LogLevel.Information
             };
-            _logger.Log(logLevel, logMessage);
+            _logger.Log(logLevel, "{Message}", logMessage);
 
             BrowserConsoleLogs.Add(new LogEntry(messageText, message.Type));
         }

@@ -116,22 +116,22 @@ public abstract class ApplicationDeployer : IDisposable
     {
         if (hostProcess != null && !hostProcess.HasExited)
         {
-            Logger.LogInformation("Attempting to cancel process {0}", hostProcess.Id);
+            Logger.LogInformation("Canceling process {HostProcessId}", hostProcess.Id);
 
             // Shutdown the host process.
             hostProcess.KillTree();
             if (!hostProcess.HasExited)
             {
-                Logger.LogWarning("Unable to terminate the host process with process Id '{processId}", hostProcess.Id);
+                Logger.LogWarning("Unable to terminate host process with processId {processId}", hostProcess.Id);
             }
             else
             {
-                Logger.LogInformation("Successfully terminated host process with process Id '{processId}'", hostProcess.Id);
+                Logger.LogInformation("Successfully terminated host process with processId {processId}", hostProcess.Id);
             }
         }
         else
         {
-            Logger.LogWarning("Host process already exited or never started successfully.");
+            Logger.LogWarning("Host process exited or not started");
         }
     }
 
@@ -155,7 +155,7 @@ public abstract class ApplicationDeployer : IDisposable
                 }
                 catch (Exception exception)
                 {
-                    Logger.LogWarning("User cleanup code failed with exception : {exception}", exception.Message);
+                    Logger.LogWarning(exception, "User cleanup failed");
                 }
             }
         }
@@ -163,7 +163,7 @@ public abstract class ApplicationDeployer : IDisposable
 
     protected void TriggerHostShutdown(CancellationTokenSource hostShutdownSource)
     {
-        Logger.LogInformation("Host process shutting down.");
+        Logger.LogInformation("Host process shutting down");
         try
         {
             hostShutdownSource.Cancel();
@@ -176,14 +176,14 @@ public abstract class ApplicationDeployer : IDisposable
 
     protected void StartTimer()
     {
-        Logger.LogInformation($"Deploying {DeploymentParameters}");
+        Logger.LogInformation("Deploying {@DeploymentParameters}", DeploymentParameters);
         _stopwatch.Start();
     }
 
     protected void StopTimer()
     {
         _stopwatch.Stop();
-        Logger.LogInformation("[Time]: Total time taken for this test variation '{t}' seconds", _stopwatch.Elapsed.TotalSeconds);
+        Logger.LogInformation("Total time for test variation {t} seconds", _stopwatch.Elapsed.TotalSeconds);
     }
 
     public abstract void Dispose();

@@ -201,12 +201,12 @@ internal sealed partial class WebAssemblyRenderer : WebRenderer
         {
             foreach (var innerException in aggregateException.Flatten().InnerExceptions)
             {
-                Log.UnhandledExceptionRenderingComponent(_logger, innerException.Message, innerException);
+                _logger.LogError(innerException, "Unhandled exception rendering component");
             }
         }
         else
         {
-            Log.UnhandledExceptionRenderingComponent(_logger, exception.Message, exception);
+            _logger.LogError(exception, "Unhandled exception rendering component");
         }
     }
 

@@ -122,7 +122,7 @@ public class Startup
             var originHeader = context.Request.Headers.Origin;
             if (!StringValues.IsNullOrEmpty(originHeader))
             {
-                logger.LogInformation("Setting CORS headers.");
+                logger.LogInformation("setting cors headers");
                 context.Response.Headers.AccessControlAllowOrigin = originHeader;
                 context.Response.Headers.AccessControlAllowCredentials = "true";
 
@@ -141,7 +141,7 @@ public class Startup
 
             if (HttpMethods.IsOptions(context.Request.Method))
             {
-                logger.LogInformation("Setting '204' CORS response.");
+                logger.LogInformation("setting 204 cors response");
                 context.Response.StatusCode = StatusCodes.Status204NoContent;
                 return Task.CompletedTask;
             }

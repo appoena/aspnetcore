@@ -221,7 +221,7 @@ internal sealed class LoggingStream : Stream
             builder.Append(charBuilder.Slice(0, charBuilderIndex));
         }
 
-        _logger.LogDebug(builder.ToString());
+        _logger.LogDebug("{payload}", builder.ToString());
     }
 
     // The below APM methods call the underlying Read/WriteAsync methods which will still be logged.

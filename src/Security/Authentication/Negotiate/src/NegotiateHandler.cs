@@ -123,7 +123,7 @@ public class NegotiateHandler : AuthenticationHandler<NegotiateOptions>, IAuthen
             // WinHttpHandler re-authenticates an existing connection if it gets another challenge on subsequent requests.
             if (_negotiateState?.IsCompleted == true)
             {
-                Logger.Reauthenticating();
+                _logger.LogDebug("reauthenticating");
                 _negotiateState.Dispose();
                 _negotiateState = null;
                 persistence?.State = null;
@@ -136,7 +136,7 @@ public class NegotiateHandler : AuthenticationHandler<NegotiateOptions>, IAuthen
             {
                 Debug.Assert(exception != null);
 
-                Logger.NegotiateError(errorType.ToString());
+                _logger.LogError("negotiate error {ErrorType}", errorType);
                 _negotiateState.Dispose();
                 _negotiateState = null;
                 if (persistence?.State != null)
@@ -147,14 +147,14 @@ public class NegotiateHandler : AuthenticationHandler<NegotiateOptions>, IAuthen
 
                 if (errorType == BlobErrorType.CredentialError)
                 {
-                    Logger.CredentialError(exception);
+                    _logger.LogError(exception, "credential error");
                     authFailedEventCalled = true; // Could throw, and we don't want to double trigger the event.
                     var result = await InvokeAuthenticateFailedEvent(exception);
                     return result ?? false; // Default to skipping the handler, let AuthZ generate a new 401
                 }
                 else if (errorType == BlobErrorType.ClientError)
                 {
-                    Logger.ClientError(exception);
+                    _logger.LogError(exception, "client error");
                     authFailedEventCalled = true; // Could throw, and we don't want to double trigger the event.
                     var result = await InvokeAuthenticateFailedEvent(exception);
                     if (result.HasValue)
@@ -175,13 +175,13 @@ public class NegotiateHandler : AuthenticationHandler<NegotiateOptions>, IAuthen
                 // We'll remove it once complete if !PersistNtlm/KerberosCredentials.
                 persistence.State = _negotiateState;
 
-                Logger.IncompleteNegotiateChallenge();
+                _logger.LogDebug("incomplete negotiate challenge");
                 Response.StatusCode = StatusCodes.Status401Unauthorized;
                 Response.Headers.Append(HeaderNames.WWWAuthenticate, AuthHeaderPrefix + outgoing);
                 return true;
             }
 
-            Logger.NegotiateComplete();
+            _logger.LogInformation("negotiate complete");
 
             // There can be a final blob of data we need to send to the client, but let the request execute as normal.
             if (!string.IsNullOrEmpty(outgoing))
@@ -214,7 +214,7 @@ public class NegotiateHandler : AuthenticationHandler<NegotiateOptions>, IAuthen
                 // Kerberos can require one or two stage handshakes
                 if (Options.PersistKerberosCredentials)
                 {
-                    Logger.EnablingCredentialPersistence();
+                    _logger.LogDebug("enabling credential persistence");
                     persistence ??= EstablishConnectionPersistence(connectionItems);
                     persistence.State = _negotiateState;
                 }
@@ -222,7 +222,7 @@ public class NegotiateHandler : AuthenticationHandler<NegotiateOptions>, IAuthen
                 {
                     if (persistence?.State != null)
                     {
-                        Logger.DisablingCredentialPersistence(_negotiateState.Protocol);
+                        _logger.LogDebug("disabling credential persistence {Protocol}", _negotiateState.Protocol);
                         persistence.State = null;
                     }
                     Response.RegisterForDispose(_negotiateState);
@@ -238,7 +238,7 @@ public class NegotiateHandler : AuthenticationHandler<NegotiateOptions>, IAuthen
                 throw;
             }
 
-            Logger.ExceptionProcessingAuth(ex);
+            _logger.LogError(ex, "exception processing auth");
 
             // Clear state so it's possible to retry on the same connection.
             _negotiateState?.Dispose();
@@ -301,7 +301,7 @@ public class NegotiateHandler : AuthenticationHandler<NegotiateOptions>, IAuthen
             // Not supported. We don't throw because Negotiate may be set as the default auth
             // handler on a server that's running HTTP/1 and HTTP/2. We'll challenge HTTP/2 requests
             // that require auth and they'll downgrade to HTTP/1.1.
-            Logger.ProtocolNotSupported(Request.Protocol);
+            _logger.LogWarning("protocol not supported {Protocol}", Request.Protocol);
             return AuthenticateResult.NoResult();
         }
 
@@ -390,7 +390,7 @@ public class NegotiateHandler : AuthenticationHandler<NegotiateOptions>, IAuthen
 
         Response.StatusCode = StatusCodes.Status401Unauthorized;
         Response.Headers.Append(HeaderNames.WWWAuthenticate, NegotiateVerb);
-        Logger.ChallengeNegotiate();
+        _logger.LogDebug("challenge negotiate");
     }
 
     private AuthPersistence EstablishConnectionPersistence(IDictionary<object, object?> items)

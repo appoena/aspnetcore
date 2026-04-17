@@ -22,11 +22,11 @@ internal sealed class BrowserTestOutputLogger : ITestOutputHelper
     {
         ArgumentNullException.ThrowIfNull(message);
 
-        _logger.LogInformation(message);
+        _logger.LogInformation("{Message}", message);
     }
 
     public void WriteLine(string format, params object[] args)
     {
-        _logger.LogInformation(string.Format(CultureInfo.InvariantCulture, format, args));
+        _logger.LogInformation(format, args);
     }
 }

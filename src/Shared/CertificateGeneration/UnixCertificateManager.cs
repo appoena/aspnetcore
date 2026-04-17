@@ -225,7 +225,7 @@ internal sealed partial class UnixCertificateManager : CertificateManager
             catch (Exception ex)
             {
                 sawTrustFailure = true;
-                Log.UnixDotnetTrustException(ex.Message);
+                logger.LogError(exception: ex, message: "unix dotnet trust exception");
             }
         }
 
@@ -430,7 +430,7 @@ internal sealed partial class UnixCertificateManager : CertificateManager
             }
             catch (Exception ex)
             {
-                Log.WslWindowsTrustException(ex.Message);
+                logger.LogError(exception: ex, message: "wsl windows trust exception");
                 sawTrustFailure = true;
             }
         }
@@ -455,7 +455,7 @@ internal sealed partial class UnixCertificateManager : CertificateManager
             }
             catch (Exception ex)
             {
-                Log.UnixDotnetUntrustException(ex.Message);
+                logger.LogError(exception: ex, message: "unix dotnet untrust exception");
                 sawUntrustFailure = true;
             }
         }
@@ -720,7 +720,7 @@ internal sealed partial class UnixCertificateManager : CertificateManager
         }
         catch (Exception ex)
         {
-            Log.UnixNssDbCheckException(nssDb.Path, ex.Message);
+            logger.LogError(exception: ex, message: "unix nss db check failed path {Path}", nssDb.Path);
             // This method is used to determine whether more trust is needed, so it's better to underestimate the amount of trust.
             return false;
         }
@@ -749,7 +749,7 @@ internal sealed partial class UnixCertificateManager : CertificateManager
         }
         catch (Exception ex)
         {
-            Log.UnixNssDbAdditionException(nssDb.Path, ex.Message);
+            logger.LogError(exception: ex, message: "unix nss db addition failed path {Path}", nssDb.Path);
             return false;
         }
     }
@@ -779,7 +779,7 @@ internal sealed partial class UnixCertificateManager : CertificateManager
         }
         catch (Exception ex)
         {
-            Log.UnixNssDbRemovalException(nssDb.Path, ex.Message);
+            logger.LogError(exception: ex, message: "unix nss db removal failed path {Path}", nssDb.Path);
             return false;
         }
     }
@@ -799,7 +799,7 @@ internal sealed partial class UnixCertificateManager : CertificateManager
         }
         catch (Exception ex)
         {
-            Log.UnixFirefoxProfileEnumerationException(firefoxDirectory, ex.Message);
+            logger.LogError(ex, "unix firefox profile enumeration exception firefoxDirectory {FirefoxDirectory}", firefoxDirectory);
             return [];
         }
     }
@@ -825,7 +825,7 @@ internal sealed partial class UnixCertificateManager : CertificateManager
         }
         catch (Exception ex)
         {
-            Log.UnixCertificateFileDeletionException(certPath, ex.Message);
+            logger.LogError(ex, "unix certificate file deletion exception certPath {CertPath}", certPath);
             return false;
         }
     }
@@ -851,7 +851,7 @@ internal sealed partial class UnixCertificateManager : CertificateManager
             var nssDb = Path.GetFullPath(path);
             if (!Directory.Exists(nssDb))
             {
-                Log.UnixNssDbDoesNotExist(nssDb, NssDbOverrideVariableName);
+                logger.LogWarning(message: "unix nss db does not exist nssDb {@NssDb} override {Override}", nssDb, NssDbOverrideVariableName);
                 continue;
             }
             nssDbs.Add(nssDb);
@@ -879,7 +879,7 @@ internal sealed partial class UnixCertificateManager : CertificateManager
 
         if (!Directory.Exists(homeDirectory))
         {
-            Log.UnixHomeDirectoryDoesNotExist(homeDirectory, Environment.UserName);
+            logger.LogWarning(message: "unix home directory does not exist homeDirectory {HomeDirectory}", homeDirectory);
             return nssDbs;
         }
 
@@ -961,7 +961,7 @@ internal sealed partial class UnixCertificateManager : CertificateManager
         }
         catch (Exception ex)
         {
-            Log.UnixOpenSslVersionException(ex.Message);
+            logger.LogError(exception: ex, message: "unix openssl version exception");
             return false;
         }
     }
@@ -998,7 +998,7 @@ internal sealed partial class UnixCertificateManager : CertificateManager
         }
         catch (Exception ex)
         {
-            Log.UnixOpenSslHashException(certificatePath, ex.Message);
+            logger.LogError(ex, "unix openssl hash exception certificatePath {CertificatePath}", certificatePath);
             return false;
         }
     }
@@ -1073,7 +1073,7 @@ internal sealed partial class UnixCertificateManager : CertificateManager
         }
         catch (Exception ex)
         {
-            Log.UnixOpenSslRehashException(ex.Message);
+            logger.LogError(ex, "unix openssl rehash exception");
             return false;
         }
 

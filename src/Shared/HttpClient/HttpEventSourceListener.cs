@@ -17,7 +17,7 @@ public sealed class HttpEventSourceListener : EventListener
     public HttpEventSourceListener(ILoggerFactory loggerFactory)
     {
         _logger = loggerFactory.CreateLogger(nameof(HttpEventSourceListener));
-        _logger.LogDebug($"Starting {nameof(HttpEventSourceListener)}.");
+        _logger.LogDebug("StartComponent {Component}", nameof(HttpEventSourceListener));
     }
 
     protected override void OnEventSourceCreated(EventSource eventSource)

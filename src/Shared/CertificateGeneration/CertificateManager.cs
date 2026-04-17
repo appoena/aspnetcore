@@ -156,7 +156,7 @@ internal abstract class CertificateManager
             {
                 // Ensure the certificate hasn't expired, has a private key and its exportable
                 // (for container/unix scenarios).
-                Log.CheckCertificatesValidity();
+                logger.LogDebug("check certificates validity");
                 var now = DateTimeOffset.Now;
                 var validCertificates = matchingCertificates
                     .Where(c => IsValidCertificate(c, now, requireExportable))
@@ -200,7 +200,7 @@ internal abstract class CertificateManager
         {
             if (Log.IsEnabled())
             {
-                Log.ListCertificatesError(e.ToString());
+                _logger.LogError(e, "ListCertificatesError");
             }
             DisposeCertificates(certificates);
             certificates.Clear();
@@ -336,16 +336,16 @@ internal abstract class CertificateManager
                         {
                             if (Log.IsEnabled())
                             {
-                                Log.CorrectCertificateStateStart(GetDescription(candidate));
+                                logger.LogInformation("correct certificate state start description {Description}", GetDescription(candidate));
                             }
                             CorrectCertificateState(candidate);
-                            Log.CorrectCertificateStateEnd();
+                            logger.LogInformation("correct certificate state end");
                         }
                         catch (Exception e)
                         {
                             if (Log.IsEnabled())
                             {
-                                Log.CorrectCertificateStateError(e.ToString());
+                                logger.LogError(e, "correct certificate state error");
                             }
                             result = EnsureCertificateResult.FailedToMakeKeyAccessible;
                             // We don't return early on this type of failure to allow for tooling to
@@ -373,7 +373,7 @@ internal abstract class CertificateManager
         }
         else
         {
-            Log.NoValidCertificatesFound();
+            logger.LogWarning("no valid certificates found");
             try
             {
                 Log.CreateDevelopmentCertificateStart();
@@ -384,7 +384,7 @@ internal abstract class CertificateManager
             {
                 if (Log.IsEnabled())
                 {
-                    Log.CreateDevelopmentCertificateError(e.ToString());
+                    _logger.LogError(e, "CreateDevelopmentCertificateError");
                 }
                 result = EnsureCertificateResult.ErrorCreatingTheCertificate;
                 DisposeCertificates(certificates);
@@ -398,7 +398,7 @@ internal abstract class CertificateManager
             }
             catch (Exception e)
             {
-                Log.SaveCertificateInStoreError(e.ToString());
+                _logger.LogError(e, "SaveCertificateInStoreError");
                 if (isNewCertificate)
                 {
                     certificate?.Dispose();
@@ -423,7 +423,7 @@ internal abstract class CertificateManager
                 {
                     if (Log.IsEnabled())
                     {
-                        Log.CorrectCertificateStateError(e.ToString());
+                        _logger.LogError(e, "CorrectCertificateStateError");
                     }
 
                     // We don't return early on this type of failure to allow for tooling to
@@ -453,7 +453,7 @@ internal abstract class CertificateManager
             {
                 if (Log.IsEnabled())
                 {
-                    Log.ExportCertificateError(e.ToString());
+                    _logger.LogError(e, "ExportCertificateError");
                 }
 
                 // We don't want to mask the original source of the error here.
@@ -539,7 +539,7 @@ internal abstract class CertificateManager
     {
         if (!File.Exists(certificatePath))
         {
-            Log.ImportCertificateMissingFile(certificatePath);
+            logger.LogWarning("import certificate missing file fileName {FileName}", System.IO.Path.GetFileName(certificatePath));
             return ImportCertificateResult.CertificateFileMissing;
         }
 
@@ -548,7 +548,7 @@ internal abstract class CertificateManager
         {
             if (Log.IsEnabled())
             {
-                Log.ImportCertificateExistingCertificates(ToCertificateDescription(certificates));
+                logger.LogInformation("import certificate existing certificates {Certificates}", ToCertificateDescription(certificates));
             }
             return ImportCertificateResult.ExistingCertificatesPresent;
         }
@@ -569,7 +569,7 @@ internal abstract class CertificateManager
             {
                 if (Log.IsEnabled())
                 {
-                    Log.LoadCertificateError(e.ToString());
+                    _logger.LogError(e, "LoadCertificateError");
                 }
                 return ImportCertificateResult.InvalidCertificate;
             }
@@ -655,13 +655,13 @@ internal abstract class CertificateManager
 
         if (includePrivateKey && password == null)
         {
-            Log.NoPasswordForCertificate();
+            logger.LogWarning("no password for certificate");
         }
 
         var targetDirectoryPath = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(targetDirectoryPath))
         {
-            Log.CreateExportCertificateDirectory(targetDirectoryPath);
+            logger.LogInformation("create export certificate directory name {DirectoryName}", System.IO.Path.GetFileName(targetDirectoryPath));
             CreateDirectoryWithPermissions(targetDirectoryPath);
         }
 
@@ -729,7 +729,7 @@ internal abstract class CertificateManager
         }
         catch (Exception e) when (Log.IsEnabled())
         {
-            Log.ExportCertificateError(e.ToString());
+            logger.LogError(e, "export certificate error");
             throw;
         }
         finally
@@ -739,7 +739,7 @@ internal abstract class CertificateManager
 
         try
         {
-            Log.WriteCertificateToDisk(path);
+            logger.LogInformation("write certificate to disk file {FileName}", System.IO.Path.GetFileName(path));
 
             // Create a temp file with the correct Unix file mode before moving it to the expected path.
             if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
@@ -752,7 +752,7 @@ internal abstract class CertificateManager
         }
         catch (Exception ex) when (Log.IsEnabled())
         {
-            Log.WriteCertificateToDiskError(ex.ToString());
+            logger.LogError(ex, "write certificate to disk error");
             throw;
         }
         finally
@@ -767,7 +767,7 @@ internal abstract class CertificateManager
             try
             {
                 var keyPath = Path.ChangeExtension(path, ".key");
-                Log.WritePemKeyToDisk(keyPath);
+                logger.LogInformation("write pem key to disk file {FileName}", System.IO.Path.GetFileName(keyPath));
 
                 // Create a temp file with the correct Unix file mode before moving it to the expected path.
                 if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
@@ -780,7 +780,7 @@ internal abstract class CertificateManager
             }
             catch (Exception ex) when (Log.IsEnabled())
             {
-                Log.WritePemKeyToDiskError(ex.ToString());
+                logger.LogError(ex, "write pem key to disk error");
                 throw;
             }
             finally
@@ -862,12 +862,12 @@ internal abstract class CertificateManager
 
         if (Log.IsEnabled())
         {
-            Log.SaveCertificateInStoreStart(GetDescription(certificate), name, location);
+            logger.LogInformation("save certificate in store start description {Description} name {Name} location {Location}", GetDescription(certificate), name, location);
         }
 
         certificate = SaveCertificateCore(certificate, name, location);
 
-        Log.SaveCertificateInStoreEnd();
+        logger.LogInformation("save certificate in store end");
         return certificate;
     }
 
@@ -877,15 +877,15 @@ internal abstract class CertificateManager
         {
             if (Log.IsEnabled())
             {
-                Log.TrustCertificateStart(GetDescription(certificate));
+                logger.LogInformation("trust certificate start description {Description}", GetDescription(certificate));
             }
             var trustLevel = TrustCertificateCore(certificate);
-            Log.TrustCertificateEnd();
+            logger.LogInformation("trust certificate end");
             return trustLevel;
         }
         catch (Exception ex) when (Log.IsEnabled())
         {
-            Log.TrustCertificateError(ex.ToString());
+            logger.LogError(ex, "trust certificate error");
             throw;
         }
     }
@@ -1006,14 +1006,14 @@ internal abstract class CertificateManager
         {
             if (Log.IsEnabled())
             {
-                Log.RemoveCertificateFromUserStoreStart(GetDescription(certificate));
+                logger.LogInformation("remove certificate from user store start description {Description}", GetDescription(certificate));
             }
             RemoveCertificateFromUserStoreCore(certificate);
-            Log.RemoveCertificateFromUserStoreEnd();
+            logger.LogInformation("remove certificate from user store end");
         }
         catch (Exception ex) when (Log.IsEnabled())
         {
-            Log.RemoveCertificateFromUserStoreError(ex.ToString());
+            logger.LogError(ex, "remove certificate from user store error");
             throw;
         }
     }

@@ -71,7 +71,7 @@ internal sealed class ConnectionDispatcher<T> where T : BaseConnectionContext
             catch (Exception ex)
             {
                 // REVIEW: If the accept loop ends should this trigger a server shutdown? It will manifest as a hang
-                Log.LogCritical(0, ex, "The connection listener failed to accept any new connections.");
+                Log.LogCritical(new EventId(0), ex, "connection listener failed to accept new connections");
             }
             finally
             {

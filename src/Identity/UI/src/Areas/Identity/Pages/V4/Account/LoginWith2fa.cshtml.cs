@@ -129,17 +129,17 @@ internal sealed class LoginWith2faModel<TUser> : LoginWith2faModel where TUser :
 
         if (result.Succeeded)
         {
-            _logger.LogInformation(LoggerEventIds.UserLoginWith2FA, "User logged in with 2fa.");
+            _logger.LogInformation(LoggerEventIds.UserLoginWith2FA, "User logged in with 2FA");
             return LocalRedirect(returnUrl);
         }
         else if (result.IsLockedOut)
         {
-            _logger.LogWarning(LoggerEventIds.UserLockout, "User account locked out.");
+            _logger.LogWarning(LoggerEventIds.UserLockout, "User account locked out");
             return RedirectToPage("./Lockout");
         }
         else
         {
-            _logger.LogWarning(LoggerEventIds.InvalidAuthenticatorCode, "Invalid authenticator code entered.");
+            _logger.LogWarning(LoggerEventIds.InvalidAuthenticatorCode, "Invalid authenticator code");
             ModelState.AddModelError(string.Empty, "Invalid authenticator code.");
             return Page();
         }

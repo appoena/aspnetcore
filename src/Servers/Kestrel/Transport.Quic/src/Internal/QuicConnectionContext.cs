@@ -64,7 +64,7 @@ internal partial class QuicConnectionContext : TransportMultiplexedConnection
         }
         catch (Exception ex)
         {
-            _log.LogWarning(ex, "Failed to gracefully shutdown connection.");
+            _log.LogWarning(ex, "Failed to gracefully shutdown connection");
         }
 
         await _connection.DisposeAsync();
@@ -203,7 +203,7 @@ internal partial class QuicConnectionContext : TransportMultiplexedConnection
         }
         catch (Exception ex)
         {
-            _log.LogError(0, ex, $"Unexpected exception in {nameof(QuicConnectionContext)}.{nameof(CancelConnectionClosedToken)}.");
+            _log.LogError(0, ex, "Unexpected exception in {Context}.{Token}", nameof(QuicConnectionContext), nameof(CancelConnectionClosedToken));
         }
     }
 

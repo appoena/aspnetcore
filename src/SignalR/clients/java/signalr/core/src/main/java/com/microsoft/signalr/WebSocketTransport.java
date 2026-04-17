@@ -47,7 +47,7 @@ class WebSocketTransport implements Transport {
     @Override
     public Completable start(String url) {
         this.url = formatUrl(url);
-        logger.debug("Starting Websocket connection.");
+        logger.debug("Starting websocket connection");
         this.webSocketClient = client.createWebSocket(this.url, this.headers);
         this.webSocketClient.setOnReceive((message) -> onReceive(message));
         this.webSocketClient.setOnClose((code, reason) -> {
@@ -67,7 +67,7 @@ class WebSocketTransport implements Transport {
     @Override
     public void setOnReceive(OnReceiveCallBack callback) {
         this.onReceiveCallBack = callback;
-        logger.debug("OnReceived callback has been set.");
+        logger.debug("OnReceived callback set");
     }
 
     @Override

@@ -29,7 +29,7 @@ internal sealed partial class DisconnectListener
         }
         catch (Win32Exception exception)
         {
-            Log.DisconnectRegistrationError(_logger, exception);
+            Log.DisconnectRegistrationError(logger: _logger, exception: exception);
             return CancellationToken.None;
         }
     }
@@ -53,7 +53,7 @@ internal sealed partial class DisconnectListener
 
     private unsafe CancellationToken CreateDisconnectToken(ulong connectionId)
     {
-        Log.RegisterDisconnectListener(_logger, connectionId);
+        Log.RegisterDisconnectListener(logger: _logger, connectionId: connectionId);
 
         // Create a nativeOverlapped callback so we can register for disconnect callback
         var cts = new CancellationTokenSource();
@@ -63,7 +63,7 @@ internal sealed partial class DisconnectListener
         // Making sure we don't capture the execution context
         var nativeOverlapped = boundHandle.UnsafeAllocateNativeOverlapped((errorCode, numBytes, pOverlapped) =>
         {
-            Log.DisconnectTriggered(_logger, connectionId);
+            Log.DisconnectTriggered(logger: _logger, connectionId: connectionId);
 
             // Free the overlapped
             boundHandle.FreeNativeOverlapped(pOverlapped);
@@ -76,7 +76,7 @@ internal sealed partial class DisconnectListener
             }
             catch (AggregateException exception)
             {
-                Log.DisconnectHandlerError(_logger, exception);
+                Log.DisconnectHandlerError(logger: _logger, exception: exception);
             }
         },
         null,
@@ -91,7 +91,7 @@ internal sealed partial class DisconnectListener
         catch (Win32Exception exception)
         {
             statusCode = (uint)exception.NativeErrorCode;
-            Log.CreateDisconnectTokenError(_logger, exception);
+            Log.CreateDisconnectTokenError(logger: _logger, exception: exception);
         }
 
         if (statusCode != ErrorCodes.ERROR_IO_PENDING &&
@@ -100,7 +100,7 @@ internal sealed partial class DisconnectListener
             // We got an unknown result, assume the connection has been closed.
             boundHandle.FreeNativeOverlapped(nativeOverlapped);
             _connectionCancellationTokens.TryRemove(connectionId, out _);
-            Log.UnknownDisconnectError(_logger, new Win32Exception((int)statusCode));
+            Log.UnknownDisconnectError(logger: _logger, exception: new System.ComponentModel.Win32Exception((int)statusCode));
             cts.Cancel();
         }
 

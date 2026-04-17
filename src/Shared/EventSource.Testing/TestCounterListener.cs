@@ -51,11 +51,11 @@ internal sealed class TestCounterListener : EventListener
             var counter = (string)payload["Name"];
             if (payload.TryGetValue("Increment", out var increment))
             {
-                _logger.LogDebug("Counter {CounterName} on event source {EventSourceName} has increment value {Value}.", counter, eventData.EventSource.Name, increment);
+                _logger.LogDebug("CounterIncrement CounterName={CounterName} EventSourceName={EventSourceName} Value={Value}", counter, eventData.EventSource.Name, increment);
             }
             if (payload.TryGetValue("Mean", out var mean))
             {
-                _logger.LogDebug("Counter {CounterName} on event source {EventSourceName} has mean value {Value}.", counter, eventData.EventSource.Name, mean);
+                _logger.LogDebug("CounterMean CounterName={CounterName} EventSourceName={EventSourceName} Value={Value}", counter, eventData.EventSource.Name, mean);
             }
 
             var value = (double)(increment ?? mean);

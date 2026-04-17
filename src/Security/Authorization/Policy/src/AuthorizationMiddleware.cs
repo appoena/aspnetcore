@@ -177,7 +177,7 @@ public class AuthorizationMiddleware
 
         if (authenticateResult != null && !authenticateResult.Succeeded && _logger is ILogger log && log.IsEnabled(LogLevel.Debug))
         {
-            log.LogDebug("Policy authentication schemes {policyName} did not succeed", String.Join(", ", policy.AuthenticationSchemes));
+            log.LogDebug("Policy authentication schemes {@PolicySchemes} did not succeed", policy.AuthenticationSchemes);
         }
 
         object? resource;

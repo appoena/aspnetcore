@@ -99,7 +99,7 @@ internal sealed class MacOSCertificateManager : CertificateManager
             ExportCertificate(publicCertificate, tmpFile, includePrivateKey: false, password: null, CertificateKeyExportFormat.Pfx);
             if (Log.IsEnabled())
             {
-                Log.MacOSTrustCommandStart($"{MacOSTrustCertificateCommandLine} {MacOSTrustCertificateCommandLineArguments}{tmpFile}");
+                logger.LogInformation("macos trust command start command {Command} args {Args} tmpfile {TmpFile}", MacOSTrustCertificateCommandLine, MacOSTrustCertificateCommandLineArguments, tmpFile);
             }
             using (var process = Process.Start(MacOSTrustCertificateCommandLine, MacOSTrustCertificateCommandLineArguments + tmpFile))
             {
@@ -143,7 +143,7 @@ internal sealed class MacOSCertificateManager : CertificateManager
         }
         catch (Exception ex)
         {
-            Log.MacOSAddCertificateToUserProfileDirError(candidate.Thumbprint, ex.Message);
+            logger.LogError(ex, "macos add certificate to user profile dir error thumbprint {Thumbprint}", candidate.Thumbprint);
         }
     }
 
@@ -324,7 +324,7 @@ internal sealed class MacOSCertificateManager : CertificateManager
         }
         catch (Exception ex)
         {
-            Log.MacOSAddCertificateToUserProfileDirError(certificate.Thumbprint, ex.Message);
+            logger.LogError(ex, "macos add certificate to user profile dir error thumbprint {Thumbprint}", certificate.Thumbprint);
         }
 
         Log.MacOSAddCertificateToKeyChainEnd();
@@ -468,7 +468,7 @@ internal sealed class MacOSCertificateManager : CertificateManager
         }
         catch (Exception ex)
         {
-            Log.MacOSRemoveCertificateFromUserProfileDirError(certificate.Thumbprint, ex.Message);
+            Log.MacOSRemoveCertificateFromUserProfileDirError(certificate.Thumbprint, ex);
         }
 
         if (IsCertOnKeychain(MacOSUserKeychain, certificate))

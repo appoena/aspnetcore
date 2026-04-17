@@ -118,7 +118,7 @@ internal abstract class KestrelConnection : IConnectionHeartbeatFeature, IConnec
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "An error occurred running an IConnectionCompleteFeature.OnCompleted callback.");
+                Logger.LogError(ex, "Error running IConnectionCompleteFeature OnCompleted callback");
             }
         }
 

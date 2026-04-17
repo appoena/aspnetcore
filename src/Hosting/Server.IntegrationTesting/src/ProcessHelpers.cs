@@ -27,7 +27,7 @@ internal sealed class ProcessHelpers
         }
         else
         {
-            logger.LogInformation("SET {name}={value}", name, value);
+            logger.LogInformation("SET {Name} {Value}", name, value);
             environment[name] = value;
         }
     }

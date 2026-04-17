@@ -148,17 +148,17 @@ public class SignInManager<TUser> where TUser : class
     {
         if (Options.SignIn.RequireConfirmedEmail && !(await UserManager.IsEmailConfirmedAsync(user)))
         {
-            Logger.LogDebug(EventIds.UserCannotSignInWithoutConfirmedEmail, "User cannot sign in without a confirmed email.");
+            Logger.LogDebug(EventIds.UserCannotSignInWithoutConfirmedEmail, "UserCannotSignInWithoutConfirmedEmail");
             return false;
         }
         if (Options.SignIn.RequireConfirmedPhoneNumber && !(await UserManager.IsPhoneNumberConfirmedAsync(user)))
         {
-            Logger.LogDebug(EventIds.UserCannotSignInWithoutConfirmedPhoneNumber, "User cannot sign in without a confirmed phone number.");
+            Logger.LogDebug(EventIds.UserCannotSignInWithoutConfirmedPhoneNumber, "UserCannotSignInWithoutConfirmedPhoneNumber");
             return false;
         }
         if (Options.SignIn.RequireConfirmedAccount && !(await _confirmation.IsConfirmedAsync(UserManager, user)))
         {
-            Logger.LogDebug(EventIds.UserCannotSignInWithoutConfirmedAccount, "User cannot sign in without a confirmed account.");
+            Logger.LogDebug(EventIds.UserCannotSignInWithoutConfirmedAccount, "UserCannotSignInWithoutConfirmedAccount");
             return false;
         }
         return true;
@@ -191,7 +191,7 @@ public class SignInManager<TUser> where TUser : class
         var auth = await Context.AuthenticateAsync(AuthenticationScheme);
         if (!auth.Succeeded || auth.Principal?.Identity?.IsAuthenticated != true)
         {
-            Logger.LogError("RefreshSignInAsync prevented because the user is not currently authenticated. Use SignInAsync instead for initial sign in.");
+            Logger.LogError("RefreshSignInPreventedUserNotAuthenticated");
             return (false, auth.Properties?.IsPersistent);
         }
 
@@ -199,7 +199,7 @@ public class SignInManager<TUser> where TUser : class
         var newUserId = await UserManager.GetUserIdAsync(user);
         if (authenticatedUserId == null || authenticatedUserId != newUserId)
         {
-            Logger.LogError("RefreshSignInAsync prevented because currently authenticated user has a different UserId. Use SignInAsync instead to change users.");
+            Logger.LogError("RefreshSignInPreventedDifferentUserId");
             return (false, auth.Properties?.IsPersistent);
         }
 
@@ -343,7 +343,7 @@ public class SignInManager<TUser> where TUser : class
         {
             return user;
         }
-        Logger.LogDebug(EventIds.SecurityStampValidationFailedId4, "Failed to validate a security stamp.");
+        Logger.LogDebug(EventIds.SecurityStampValidationFailedId4, "SecurityStampValidationFailed");
         return null;
     }
 
@@ -366,7 +366,7 @@ public class SignInManager<TUser> where TUser : class
         {
             return user;
         }
-        Logger.LogDebug(EventIds.TwoFactorSecurityStampValidationFailed, "Failed to validate a security stamp.");
+        Logger.LogDebug(EventIds.TwoFactorSecurityStampValidationFailed, "TwoFactorSecurityStampValidationFailed");
         return null;
     }
 
@@ -491,7 +491,7 @@ public class SignInManager<TUser> where TUser : class
 
             return SignInResult.Success;
         }
-        Logger.LogDebug(EventIds.InvalidPassword, "User failed to provide the correct password.");
+        Logger.LogDebug(EventIds.InvalidPassword, "InvalidPassword");
 
         if (UserManager.SupportsUserLockout && lockoutOnFailure)
         {
@@ -576,7 +576,7 @@ public class SignInManager<TUser> where TUser : class
         var result = await _passkeyHandler.PerformAttestationAsync(context);
         if (!result.Succeeded)
         {
-            Logger.LogDebug(EventIds.PasskeyAttestationFailed, "Passkey attestation failed: {message}", result.Failure.Message);
+            Logger.LogDebug(EventIds.PasskeyAttestationFailed, "PasskeyAttestationFailed {@Failure}", result.Failure);
         }
 
         return result;
@@ -620,7 +620,7 @@ public class SignInManager<TUser> where TUser : class
         var result = await _passkeyHandler.PerformAssertionAsync(context);
         if (!result.Succeeded)
         {
-            Logger.LogDebug(EventIds.PasskeyAssertionFailed, "Passkey assertion failed: {message}", result.Failure.Message);
+            Logger.LogDebug(EventIds.PasskeyAssertionFailed, "PasskeyAssertionFailed {@Failure}", result.Failure);
         }
 
         return result;
@@ -1305,7 +1305,7 @@ public class SignInManager<TUser> where TUser : class
     /// <returns>A locked out SignInResult</returns>
     protected virtual Task<SignInResult> LockedOut(TUser user)
     {
-        Logger.LogDebug(EventIds.UserLockedOut, "User is currently locked out.");
+        Logger.LogDebug(EventIds.UserLockedOut, "UserLockedOut");
         return Task.FromResult(SignInResult.LockedOut);
     }
 

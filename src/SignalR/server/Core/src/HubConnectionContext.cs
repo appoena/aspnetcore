@@ -661,7 +661,7 @@ public partial class HubConnectionContext
                         {
                             // connection was closed before we ever received a response
                             // can't send a handshake response because there is no longer a connection
-                            Log.HandshakeFailed(_logger, null);
+                            Log.HandshakeFailed(_logger, ex);
                             return false;
                         }
                     }

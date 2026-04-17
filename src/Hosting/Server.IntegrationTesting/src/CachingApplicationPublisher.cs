@@ -63,10 +63,10 @@ public class CachingApplicationPublisher : ApplicationPublisher, IDisposable
             CopyFiles(directoryInfo, target.CreateSubdirectory(directoryInfo.Name), logger);
         }
 
-        logger.LogDebug($"Processing {target.FullName}");
+        logger.LogDebug("processing target fullName {TargetFullName}", target.FullName);
         foreach (FileInfo fileInfo in source.GetFiles())
         {
-            logger.LogDebug($"  Copying {fileInfo.Name}");
+            logger.LogDebug("copying file name {FileName}", fileInfo.Name);
             var destFileName = Path.Combine(target.FullName, fileInfo.Name);
             fileInfo.CopyTo(destFileName);
         }

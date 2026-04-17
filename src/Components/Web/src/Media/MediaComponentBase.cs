@@ -192,7 +192,7 @@ public abstract partial class MediaComponentBase : IComponent, IHandleAfterRende
 
         try
         {
-            Log.BeginLoad(Logger, source.CacheKey);
+            Log.BeginLoad(logger: Logger, cacheKey: source.CacheKey);
 
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -217,11 +217,11 @@ public abstract partial class MediaComponentBase : IComponent, IHandleAfterRende
 
                     if (result.FromCache)
                     {
-                        Log.CacheHit(Logger, source.CacheKey);
+                        Log.CacheHit(logger: Logger, cacheKey: source.CacheKey);
                     }
                     else
                     {
-                        Log.StreamStart(Logger, source.CacheKey);
+                        Log.StreamStart(logger: Logger, cacheKey: source.CacheKey);
                     }
 
                     Log.LoadSuccess(Logger, source.CacheKey);
@@ -229,7 +229,7 @@ public abstract partial class MediaComponentBase : IComponent, IHandleAfterRende
                 else
                 {
                     _hasError = true;
-                    Log.LoadFailed(Logger, source.CacheKey, new InvalidOperationException(result.Error ?? "Unknown error"));
+                    Log.LoadFailed(logger: Logger, cacheKey: source.CacheKey, exception: new InvalidOperationException(result.Error ?? "Unknown error"));
                 }
 
                 Render();
@@ -240,7 +240,7 @@ public abstract partial class MediaComponentBase : IComponent, IHandleAfterRende
         }
         catch (Exception ex)
         {
-            Log.LoadFailed(Logger, source?.CacheKey ?? "(null)", ex);
+            Log.LoadFailed(logger: Logger, cacheKey: source?.CacheKey ?? null, exception: ex);
             if (source != null && _activeCacheKey == source.CacheKey && !cancellationToken.IsCancellationRequested)
             {
                 _currentObjectUrl = null;

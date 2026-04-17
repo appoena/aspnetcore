@@ -135,7 +135,7 @@ internal sealed partial class LongPollingTransport : ITransport
         _transport!.Output.Complete();
         _transport!.Input.Complete();
 
-        Log.TransportStopped(_logger, null);
+        Log.TransportStopped(_logger);
     }
 
     private async Task Poll(Uri pollUrl, CancellationToken cancellationToken)
@@ -213,7 +213,7 @@ internal sealed partial class LongPollingTransport : ITransport
         }
         catch (Exception ex)
         {
-            Log.ErrorPolling(_logger, pollUrl, ex);
+            Log.ErrorPolling(_logger, new Uri(pollUrl).GetLeftPart(UriPartial.Path), ex);
 
             _error = ex;
         }
@@ -229,25 +229,25 @@ internal sealed partial class LongPollingTransport : ITransport
     {
         try
         {
-            Log.SendingDeleteRequest(_logger, url);
+            Log.SendingDeleteRequest(_logger, new Uri(url).GetLeftPart(UriPartial.Path));
             var request = new HttpRequestMessage(HttpMethod.Delete, url);
 
             var response = await _httpClient.SendAsync(request).ConfigureAwait(false);
 
             if (response.StatusCode == HttpStatusCode.NotFound)
             {
-                Log.ConnectionAlreadyClosedSendingDeleteRequest(_logger, url);
+                Log.ConnectionAlreadyClosedSendingDeleteRequest(_logger, new Uri(url).GetLeftPart(UriPartial.Path));
             }
             else
             {
                 // Check for non-404 errors
                 response.EnsureSuccessStatusCode();
-                Log.DeleteRequestAccepted(_logger, url);
+                Log.DeleteRequestAccepted(_logger, new Uri(url).GetLeftPart(UriPartial.Path));
             }
         }
         catch (Exception ex)
         {
-            Log.ErrorSendingDeleteRequest(_logger, url, ex);
+            Log.ErrorSendingDeleteRequest(_logger, new Uri(url).GetLeftPart(UriPartial.Path), ex);
         }
     }
 }

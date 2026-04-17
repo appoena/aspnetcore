@@ -767,7 +767,7 @@ public class UserManager<TUser> : IDisposable where TUser : class
 
             if (result == PasswordVerificationResult.Failed)
             {
-                Logger.LogDebug(LoggerEventIds.InvalidPassword, "Invalid password for user.");
+                Logger.LogDebug(LoggerEventIds.InvalidPassword, "Invalid password for user");
                 return false;
             }
 
@@ -853,7 +853,7 @@ public class UserManager<TUser> : IDisposable where TUser : class
         var hash = await passwordStore.GetPasswordHashAsync(user, CancellationToken).ConfigureAwait(false);
         if (hash != null)
         {
-            Logger.LogDebug(LoggerEventIds.UserAlreadyHasPassword, "User already has a password.");
+            Logger.LogDebug(LoggerEventIds.UserAlreadyHasPassword, "User already has a password");
             return IdentityResult.Failed(ErrorDescriber.UserAlreadyHasPassword());
         }
         var result = await UpdatePasswordHash(passwordStore, user, password).ConfigureAwait(false);
@@ -906,7 +906,7 @@ public class UserManager<TUser> : IDisposable where TUser : class
             }
             return await UpdateUserAsync(user).ConfigureAwait(false);
         }
-        Logger.LogDebug(LoggerEventIds.ChangePasswordFailed, "Change password failed for user.");
+        Logger.LogDebug(LoggerEventIds.ChangePasswordFailed, "Change password failed for user");
         return IdentityResult.Failed(ErrorDescriber.PasswordMismatch());
     }
 
@@ -972,7 +972,7 @@ public class UserManager<TUser> : IDisposable where TUser : class
         var stamp = await securityStore.GetSecurityStampAsync(user, CancellationToken).ConfigureAwait(false);
         if (stamp == null)
         {
-            Logger.LogDebug(LoggerEventIds.GetSecurityStampFailed, "GetSecurityStampAsync for user failed because stamp was null.");
+            Logger.LogDebug(LoggerEventIds.GetSecurityStampFailed, "GetSecurityStampAsync for user failed stamp was null");
             throw new InvalidOperationException(Resources.NullSecurityStamp);
         }
         return stamp;
@@ -1141,7 +1141,7 @@ public class UserManager<TUser> : IDisposable where TUser : class
         var existingUser = await FindByLoginAsync(login.LoginProvider, login.ProviderKey).ConfigureAwait(false);
         if (existingUser != null)
         {
-            Logger.LogDebug(LoggerEventIds.AddLoginFailed, "AddLogin for user failed because it was already associated with another user.");
+            Logger.LogDebug(LoggerEventIds.AddLoginFailed, "AddLogin for user failed already associated with another user");
             return IdentityResult.Failed(ErrorDescriber.LoginAlreadyAssociated());
         }
         await loginStore.AddLoginAsync(user, login, CancellationToken).ConfigureAwait(false);
@@ -1412,7 +1412,7 @@ public class UserManager<TUser> : IDisposable where TUser : class
     {
         if (Logger.IsEnabled(LogLevel.Debug))
         {
-            Logger.LogDebug(LoggerEventIds.UserAlreadyInRole, "User is already in role {role}.", role);
+            Logger.LogDebug(LoggerEventIds.UserAlreadyInRole, "User is already in role {role}", role);
         }
         return IdentityResult.Failed(ErrorDescriber.UserAlreadyInRole(role));
     }
@@ -1421,7 +1421,7 @@ public class UserManager<TUser> : IDisposable where TUser : class
     {
         if (Logger.IsEnabled(LogLevel.Debug))
         {
-            Logger.LogDebug(LoggerEventIds.UserNotInRole, "User is not in role {role}.", role);
+            Logger.LogDebug(LoggerEventIds.UserNotInRole, "User is not in role {role}", role);
         }
         return IdentityResult.Failed(ErrorDescriber.UserNotInRole(role));
     }
@@ -1799,7 +1799,7 @@ public class UserManager<TUser> : IDisposable where TUser : class
 
         if (!await VerifyChangePhoneNumberTokenAsync(user, token, phoneNumber).ConfigureAwait(false))
         {
-            Logger.LogDebug(LoggerEventIds.PhoneNumberChanged, "Change phone number for user failed with invalid token.");
+            Logger.LogDebug(LoggerEventIds.PhoneNumberChanged, "Change phone number for user failed invalid token");
             return IdentityResult.Failed(ErrorDescriber.InvalidToken());
         }
         await store.SetPhoneNumberAsync(user, phoneNumber, CancellationToken).ConfigureAwait(false);
@@ -1887,7 +1887,7 @@ public class UserManager<TUser> : IDisposable where TUser : class
 
             if (!result && Logger.IsEnabled(LogLevel.Debug))
             {
-                Logger.LogDebug(LoggerEventIds.VerifyUserTokenFailed, "VerifyUserTokenAsync() failed with purpose: {purpose} for user.", purpose);
+                Logger.LogDebug(LoggerEventIds.VerifyUserTokenFailed, "VerifyUserTokenAsync failed purpose {purpose} for user", purpose);
             }
             return result;
         }
@@ -1994,7 +1994,7 @@ public class UserManager<TUser> : IDisposable where TUser : class
 
             if (!result)
             {
-                Logger.LogDebug(LoggerEventIds.VerifyTwoFactorTokenFailed, $"{nameof(VerifyTwoFactorTokenAsync)}() failed for user.");
+                Logger.LogDebug(LoggerEventIds.VerifyTwoFactorTokenFailed, "VerifyTwoFactorTokenAsync failed for user");
             }
             return result;
         }
@@ -2192,7 +2192,7 @@ public class UserManager<TUser> : IDisposable where TUser : class
 
         if (!await store.GetLockoutEnabledAsync(user, CancellationToken).ConfigureAwait(false))
         {
-            Logger.LogDebug(LoggerEventIds.LockoutFailed, "Lockout for user failed because lockout is not enabled for this user.");
+            Logger.LogDebug(LoggerEventIds.LockoutFailed, "Lockout for user failed lockout not enabled for user");
             return IdentityResult.Failed(ErrorDescriber.UserLockoutNotEnabled());
         }
         await store.SetLockoutEndDateAsync(user, lockoutEnd, CancellationToken).ConfigureAwait(false);
@@ -2221,7 +2221,7 @@ public class UserManager<TUser> : IDisposable where TUser : class
             {
                 return await UpdateUserAndRecordMetricAsync(user, UserUpdateType.IncrementAccessFailed, startTimestamp).ConfigureAwait(false);
             }
-            Logger.LogDebug(LoggerEventIds.UserLockedOut, "User is locked out.");
+            Logger.LogDebug(LoggerEventIds.UserLockedOut, "User is locked out");
             await store.SetLockoutEndDateAsync(user, UtcNow().Add(Options.Lockout.DefaultLockoutTimeSpan),
                 CancellationToken).ConfigureAwait(false);
             await store.ResetAccessFailedCountAsync(user, CancellationToken).ConfigureAwait(false);
@@ -2925,7 +2925,7 @@ public class UserManager<TUser> : IDisposable where TUser : class
         {
             if (Logger.IsEnabled(LogLevel.Debug))
             {
-                Logger.LogDebug(LoggerEventIds.UserValidationFailed, "User validation failed: {errors}.", string.Join(";", errors.Select(e => e.Code)));
+                Logger.LogDebug(LoggerEventIds.UserValidationFailed, "User validation failed errors {errors}", errors.Select(e => e.Code).ToArray());
             }
             return IdentityResult.Failed(errors);
         }
@@ -2961,7 +2961,7 @@ public class UserManager<TUser> : IDisposable where TUser : class
         {
             if (Logger.IsEnabled(LogLevel.Debug))
             {
-                Logger.LogDebug(LoggerEventIds.PasswordValidationFailed, "User password validation failed: {errors}.", string.Join(";", errors?.Select(e => e.Code) ?? Array.Empty<string>()));
+                Logger.LogDebug(LoggerEventIds.PasswordValidationFailed, "User password validation failed errors {errors}", errors?.Select(e => e.Code).ToArray());
             }
             return IdentityResult.Failed(errors);
         }

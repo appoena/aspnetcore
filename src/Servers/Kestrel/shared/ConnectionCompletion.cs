@@ -48,7 +48,7 @@ internal static class ConnectionCompletion
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "An error occurred running an IConnectionCompleteFeature.OnCompleted callback.");
+            logger.LogError(ex, "Error running IConnectionCompleteFeature.OnCompleted callback");
         }
 
         while (onCompleted.TryPop(out var entry))

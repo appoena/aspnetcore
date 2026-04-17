@@ -264,7 +264,7 @@ internal sealed class NamedPipeConnection : TransportConnection, IConnectionName
         }
         catch (Exception ex)
         {
-            _log.LogError(0, ex, $"Unexpected exception in {nameof(NamedPipeConnection)}.{nameof(CancelConnectionClosedToken)}.");
+            _log.LogError(0, ex, "Unexpected exception in {Connection} {Method}", nameof(NamedPipeConnection), nameof(CancelConnectionClosedToken));
         }
     }
 
@@ -290,7 +290,7 @@ internal sealed class NamedPipeConnection : TransportConnection, IConnectionName
         }
         catch (Exception ex)
         {
-            _log.LogError(0, ex, $"Unexpected exception in {nameof(NamedPipeConnection)}.{nameof(Start)}.");
+            _log.LogError(0, ex, "Unexpected exception in {Connection} {Method}", nameof(NamedPipeConnection), nameof(Start));
             _stream.Dispose();
             return;
         }

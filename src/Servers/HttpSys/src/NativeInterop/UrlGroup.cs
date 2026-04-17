@@ -107,7 +107,7 @@ internal sealed partial class UrlGroup : IDisposable
         if (statusCode != ErrorCodes.ERROR_SUCCESS)
         {
             var exception = new HttpSysException((int)statusCode);
-            Log.SetUrlPropertyError(_logger, exception);
+            Log.SetUrlPropertyError(logger: _logger, exception: exception);
             if (throwOnError)
             {
                 throw exception;
@@ -151,7 +151,7 @@ internal sealed partial class UrlGroup : IDisposable
 
     internal void RegisterPrefix(string uriPrefix, int contextId)
     {
-        Log.RegisteringPrefix(_logger, uriPrefix);
+        Log.RegisteringPrefix(logger: _logger, uriPrefix: uriPrefix);
         CheckDisposed();
         var statusCode = PInvoke.HttpAddUrlToUrlGroup(Id, uriPrefix, (ulong)contextId);
         if (statusCode != ErrorCodes.ERROR_SUCCESS)
@@ -185,7 +185,7 @@ internal sealed partial class UrlGroup : IDisposable
 
     internal void UnregisterPrefix(string uriPrefix)
     {
-        Log.UnregisteringPrefix(_logger, uriPrefix);
+        Log.UnregisteringPrefix(logger: _logger, uriPrefix: uriPrefix);
         CheckDisposed();
 
         PInvoke.HttpRemoveUrlFromUrlGroup(Id, uriPrefix, 0);
@@ -209,7 +209,7 @@ internal sealed partial class UrlGroup : IDisposable
 
             if (statusCode != ErrorCodes.ERROR_SUCCESS)
             {
-                Log.CloseUrlGroupError(_logger, statusCode);
+                Log.CloseUrlGroupError(logger: _logger, statusCode: statusCode);
             }
 
         }

@@ -916,7 +916,7 @@ internal abstract partial class IISHttpContext : NativeRequestContext, IThreadPo
         }
         catch (Exception ex)
         {
-            _logger.LogError(0, ex, $"Unexpected exception in {nameof(IISHttpContext)}.{nameof(HandleRequest)}.");
+            _logger.LogError(ex, "Unexpected exception in {Class} {Method}", nameof(IISHttpContext), nameof(HandleRequest));
         }
         finally
         {

@@ -151,7 +151,7 @@ internal static partial class FileResultHelper
             }
             else
             {
-                Log.NotEnabledForRangeProcessing(logger);
+                logger.LogInformation("not enabled for range processing");
             }
         }
 
@@ -177,13 +177,13 @@ internal static partial class FileResultHelper
             {
                 if (lastModified.HasValue && lastModified > ifRange.LastModified)
                 {
-                    Log.IfRangeLastModifiedPreconditionFailed(logger, lastModified, ifRange.LastModified);
+                    logger.LogWarning("if range last modified precondition failed lastModified {LastModified} rangeLastModified {RangeLastModified}", lastModified, ifRange.LastModified);
                     return false;
                 }
             }
             else if (etag != null && ifRange.EntityTag != null && !ifRange.EntityTag.Compare(etag, useStrongComparison: true))
             {
-                Log.IfRangeETagPreconditionFailed(logger, etag, ifRange.EntityTag);
+                logger.LogWarning("if range etag precondition failed etag {Etag} rangeEntityTag {RangeEntityTag}", etag, ifRange.EntityTag);
                 return false;
             }
         }
@@ -215,7 +215,7 @@ internal static partial class FileResultHelper
 
             if (ifMatchState == PreconditionState.PreconditionFailed)
             {
-                Log.IfMatchPreconditionFailed(logger, etag);
+                logger.LogWarning("if match precondition failed etag {Etag}", etag);
             }
         }
 
@@ -250,7 +250,7 @@ internal static partial class FileResultHelper
 
             if (ifUnmodifiedSinceState == PreconditionState.PreconditionFailed)
             {
-                Log.IfUnmodifiedSincePreconditionFailed(logger, lastModified, ifUnmodifiedSince);
+                logger.LogWarning("if unmodified since precondition failed lastModified {LastModified} ifUnmodifiedSince {IfUnmodifiedSince}", lastModified, ifUnmodifiedSince);
             }
         }
 

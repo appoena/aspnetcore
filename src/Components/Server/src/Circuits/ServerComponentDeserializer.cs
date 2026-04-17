@@ -127,7 +127,7 @@ internal sealed partial class ServerComponentDeserializer : IServerComponentDese
 
             if (lastSequence != -1 && !previousInstance.InvocationId.Equals(serverComponent.InvocationId))
             {
-                Log.MismatchedInvocationId(_logger, previousInstance.InvocationId.ToString("N"), serverComponent.InvocationId.ToString("N"));
+                Log.MismatchedInvocationId(_logger, previousInstance.InvocationId, serverComponent.InvocationId);
                 descriptors.Clear();
                 return false;
             }
@@ -166,7 +166,7 @@ internal sealed partial class ServerComponentDeserializer : IServerComponentDese
         {
             if (_expiredInvocationIds.Contains(serverComponent.InvocationId))
             {
-                Log.ExpiredInvocationId(_logger, serverComponent.InvocationId.ToString("N"));
+                Log.ExpiredInvocationId(_logger, serverComponent.InvocationId);
                 return false;
             }
 
@@ -183,7 +183,7 @@ internal sealed partial class ServerComponentDeserializer : IServerComponentDese
         // component twice.
         if (_seenSequenceNumbersForCurrentInvocation.Contains(serverComponent.Sequence))
         {
-            Log.ReusedDescriptorSequence(_logger, serverComponent.Sequence, serverComponent.InvocationId.ToString("N"));
+            Log.ReusedDescriptorSequence(_logger, serverComponent.Sequence, serverComponent.InvocationId);
             return false;
         }
 

@@ -102,7 +102,7 @@ public class IISMiddleware
     {
         if (!string.Equals(_pairingToken, httpContext.Request.Headers[MSAspNetCoreToken], StringComparison.Ordinal))
         {
-            _logger.LogError($"'{MSAspNetCoreToken}' does not match the expected pairing token '{_pairingToken}', request rejected.");
+            _logger.LogError("pairing token mismatch request rejected");
             httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
             return Task.CompletedTask;
         }

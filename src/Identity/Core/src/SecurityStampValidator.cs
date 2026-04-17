@@ -154,7 +154,7 @@ public class SecurityStampValidator<TUser> : ISecurityStampValidator where TUser
             }
             else
             {
-                Logger.LogDebug(EventIds.SecurityStampValidationFailed, "Security stamp validation failed, rejecting cookie.");
+                Logger.LogDebug(EventIds.SecurityStampValidationFailed, "security stamp validation failed rejecting cookie");
                 context.RejectPrincipal();
                 await SignInManager.SignOutAsync();
                 await SignInManager.Context.SignOutAsync(IdentityConstants.TwoFactorRememberMeScheme);

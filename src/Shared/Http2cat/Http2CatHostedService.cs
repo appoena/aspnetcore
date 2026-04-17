@@ -67,21 +67,21 @@ internal sealed class Http2CatHostedService : IHostedService
 
             if (_logger.IsEnabled(LogLevel.Information))
             {
-                _logger.LogInformation($"Connecting to '{endpoint}'.");
+                _logger.LogInformation("Connecting {Endpoint}", endpoint);
             }
 
             await using var context = await _connectionFactory.ConnectAsync(endpoint);
 
             if (_logger.IsEnabled(LogLevel.Information))
             {
-                _logger.LogInformation($"Connected to '{endpoint}'.");
+                _logger.LogInformation("Connected {Endpoint}", endpoint);
             }
 
             var originalTransport = context.Transport;
             IAsyncDisposable sslState = null;
             if (address.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase))
             {
-                _logger.LogInformation("Starting TLS handshake.");
+                _logger.LogInformation("TlsHandshakeStart");
 
                 var memoryPool = context.Features.Get<IMemoryPoolFeature>()?.MemoryPool;
                 var inputPipeOptions = new StreamPipeReaderOptions(memoryPool, memoryPool.GetMinimumSegmentSize(), memoryPool.GetMinimumAllocSize(), leaveOpen: true);
@@ -103,7 +103,7 @@ internal sealed class Http2CatHostedService : IHostedService
 
                 if (_logger.IsEnabled(LogLevel.Information))
                 {
-                    _logger.LogInformation($"TLS handshake completed successfully.");
+                    _logger.LogInformation("TlsHandshakeComplete");
                 }
             }
 
@@ -115,7 +115,7 @@ internal sealed class Http2CatHostedService : IHostedService
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "App error");
+                _logger.LogError(ex, "AppError");
                 throw;
             }
             finally

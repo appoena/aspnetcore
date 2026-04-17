@@ -56,7 +56,7 @@ internal static partial class LdapAdapter
         {
             if (searchResponse.Entries.Count > 1 && logger.IsEnabled(LogLevel.Warning))
             {
-                logger.LogWarning($"More than one response received for query: {filter} with distinguished name: {distinguishedName}");
+                logger.LogWarning("Multiple responses for query {QueryFilter} distinguishedName {DistinguishedName}", filter, distinguishedName);
             }
 
             var userFound = searchResponse.Entries[0]; //Get the object that was found on ldap
@@ -94,7 +94,7 @@ internal static partial class LdapAdapter
         }
         else if (logger.IsEnabled(LogLevel.Warning))
         {
-            logger.LogWarning($"No response received for query: {filter} with distinguished name: {distinguishedName}");
+            logger.LogWarning("No response for query {QueryFilter} distinguishedName {DistinguishedName}", filter, distinguishedName);
         }
     }
 

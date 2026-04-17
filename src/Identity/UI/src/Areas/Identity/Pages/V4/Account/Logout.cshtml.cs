@@ -45,7 +45,7 @@ internal sealed class LogoutModel<TUser> : LogoutModel where TUser : class
     public override async Task<IActionResult> OnPost(string? returnUrl = null)
     {
         await _signInManager.SignOutAsync();
-        _logger.LogInformation(LoggerEventIds.UserLoggedOut, "User logged out.");
+        _logger.LogInformation(LoggerEventIds.UserLoggedOut, "User logged out");
         if (returnUrl != null)
         {
             return LocalRedirect(returnUrl);

@@ -94,7 +94,7 @@ public class RemoteWindowsDeployer : ApplicationDeployer
                 _deploymentParameters.PublishedApplicationRootPath,
                 _deployedFolderPathInFileShare,
                 copySubDirs: true);
-            Logger.LogInformation($"Copied the locally published folder to the file share path '{_deployedFolderPathInFileShare}'");
+            Logger.LogInformation("Copied locally published folder to file share path {Path}", _deployedFolderPathInFileShare);
 
             await RunScriptAsync("StartServer");
 
@@ -118,32 +118,32 @@ public class RemoteWindowsDeployer : ApplicationDeployer
 
             try
             {
-                Logger.LogInformation($"Stopping the application on the server '{_deploymentParameters.ServerName}'");
+                Logger.LogInformation("Stopping application on server {ServerName}", _deploymentParameters.ServerName);
                 RunScriptAsync("StopServer").Wait();
             }
             catch (Exception ex)
             {
-                Logger.LogWarning(0, ex, "Failed to stop the server.");
+                Logger.LogError(0, ex, "Failed to stop server");
             }
 
             try
             {
-                Logger.LogInformation($"Deleting the deployed folder '{_deployedFolderPathInFileShare}'");
+                Logger.LogInformation("Deleting deployed folder {Path}", _deployedFolderPathInFileShare);
                 Directory.Delete(_deployedFolderPathInFileShare, recursive: true);
             }
             catch (Exception ex)
             {
-                Logger.LogWarning(0, ex, $"Failed to delete the deployed folder '{_deployedFolderPathInFileShare}'.");
+                Logger.LogError(0, ex, "Failed to delete deployed folder {Path}", _deployedFolderPathInFileShare);
             }
 
             try
             {
-                Logger.LogInformation($"Deleting the locally published folder '{DeploymentParameters.PublishedApplicationRootPath}'");
+                Logger.LogInformation("Deleting locally published folder {Path}", DeploymentParameters.PublishedApplicationRootPath);
                 Directory.Delete(DeploymentParameters.PublishedApplicationRootPath, recursive: true);
             }
             catch (Exception ex)
             {
-                Logger.LogWarning(0, ex, $"Failed to delete the locally published folder '{DeploymentParameters.PublishedApplicationRootPath}'.");
+                Logger.LogError(0, ex, "Failed to delete locally published folder {Path}", DeploymentParameters.PublishedApplicationRootPath);
             }
         }
     }
@@ -180,7 +180,7 @@ public class RemoteWindowsDeployer : ApplicationDeployer
 
         if (Logger.IsEnabled(LogLevel.Trace))
         {
-            Logger.LogTrace($"Config File Content:{Environment.NewLine}===START CONFIG==={Environment.NewLine}{{configContent}}{Environment.NewLine}===END CONFIG===", webConfig.ToString());
+            Logger.LogTrace("Config file content {ConfigContent}", webConfig.ToString());
         }
 
         using (var fileStream = File.Open(webConfigFilePath, FileMode.Open))
@@ -249,7 +249,7 @@ public class RemoteWindowsDeployer : ApplicationDeployer
                 runScriptsOnRemoteServerProcess.EnableRaisingEvents = true;
                 runScriptsOnRemoteServerProcess.Exited += (sender, exitedArgs) =>
                 {
-                    Logger.LogInformation($"[{_deploymentParameters.ServerName} {serverAction} stdout]: script complete");
+                    Logger.LogInformation("{ServerName} {Action} stdout script complete", _deploymentParameters.ServerName, serverAction);
                 };
 
                 runScriptsOnRemoteServerProcess.StartAndCaptureOutAndErrToLogger(serverAction, Logger);

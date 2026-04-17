@@ -67,7 +67,7 @@ internal static class ReactDevelopmentServerMiddleware
         }
         if (logger.IsEnabled(LogLevel.Information))
         {
-            logger.LogInformation($"Starting create-react-app server on port {portNumber}...");
+            logger.LogInformation("Starting create-react-app server on port {PortNumber}", portNumber);
         }
 
         var envVars = new Dictionary<string, string>

@@ -148,7 +148,7 @@ public class JwtBearerHandler : AuthenticationHandler<JwtBearerOptions>
 
             if (principal != null && validatedToken != null)
             {
-                Logger.TokenValidationSucceeded();
+                _logger.LogInformation("token validation succeeded");
 
                 var tokenValidatedContext = new TokenValidatedContext(Context, Scheme, Options)
                 {
@@ -202,7 +202,7 @@ public class JwtBearerHandler : AuthenticationHandler<JwtBearerOptions>
         }
         catch (Exception ex)
         {
-            Logger.ErrorProcessingMessage(ex);
+            _logger.LogError(ex, "error processing message");
 
             var authenticationFailedContext = new AuthenticationFailedContext(Context, Scheme, Options)
             {
@@ -223,7 +223,7 @@ public class JwtBearerHandler : AuthenticationHandler<JwtBearerOptions>
     {
         if (exception != null)
         {
-            Logger.TokenValidationFailed(exception);
+            _logger.LogWarning(exception, "token validation failed");
             exceptions.Add(exception);
         }
 
@@ -356,7 +356,7 @@ public class JwtBearerHandler : AuthenticationHandler<JwtBearerOptions>
         }
         else if (Response.HasStarted)
         {
-            Logger.ForbiddenResponseHasStarted();
+            _logger.LogDebug("forbidden response started");
         }
         else
         {

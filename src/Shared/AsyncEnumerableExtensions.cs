@@ -18,11 +18,11 @@ internal static class AsyncEnumerableExtensions
                 value = values.Current;
                 if (value == expectedValue)
                 {
-                    logger.LogDebug("Operation {OperationName} completed with value {Value}.", operationName, value);
+                    logger.LogDebug("OperationCompleted {OperationName} {Value}", operationName, value);
                     return;
                 }
 
-                logger.LogDebug("Operation {OperationName} expected {ExpectedValue} but got {Value}.", operationName, expectedValue, value);
+                logger.LogDebug("OperationMismatch {OperationName} ExpectedValue {ExpectedValue} Value {Value}", operationName, expectedValue, value);
             }
 
             throw new InvalidOperationException("Data ended without match.");

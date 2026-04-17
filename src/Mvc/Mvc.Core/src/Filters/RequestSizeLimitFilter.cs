@@ -55,7 +55,7 @@ internal sealed partial class RequestSizeLimitFilter : IAuthorizationFilter, IRe
         else
         {
             maxRequestBodySizeFeature.MaxRequestBodySize = Bytes;
-            Log.MaxRequestBodySizeSet(_logger, Bytes.ToString(CultureInfo.InvariantCulture));
+            Log.MaxRequestBodySizeSet(_logger, Bytes);
         }
     }
 

@@ -112,7 +112,7 @@ public abstract class RemoteAuthenticationHandler<TOptions> : AuthenticationHand
 
         if (exception != null)
         {
-            Logger.RemoteAuthenticationError(exception.Message);
+            _logger.LogError(exception, "remote authentication error");
             var errorContext = new RemoteFailureContext(Context, Scheme, Options, exception)
             {
                 Properties = properties
@@ -159,12 +159,12 @@ public abstract class RemoteAuthenticationHandler<TOptions> : AuthenticationHand
         {
             if (ticketContext.Result.Handled)
             {
-                Logger.SignInHandled();
+                _logger.LogInformation("sign in handled");
                 return true;
             }
             else if (ticketContext.Result.Skipped)
             {
-                Logger.SignInSkipped();
+                _logger.LogDebug("sign in skipped");
                 return false;
             }
         }
@@ -251,7 +251,7 @@ public abstract class RemoteAuthenticationHandler<TOptions> : AuthenticationHand
 
         if (!properties.Items.TryGetValue(CorrelationProperty, out var correlationId))
         {
-            Logger.CorrelationPropertyNotFound(Options.CorrelationCookie.Name!);
+            _logger.LogWarning("correlation property not found {PropertyName}", Options.CorrelationCookie.Name!);
             return false;
         }
 
@@ -262,7 +262,7 @@ public abstract class RemoteAuthenticationHandler<TOptions> : AuthenticationHand
         var correlationCookie = Request.Cookies[cookieName];
         if (string.IsNullOrEmpty(correlationCookie))
         {
-            Logger.CorrelationCookieNotFound(cookieName);
+            _logger.LogWarning("correlation cookie not found {CookieName}", cookieName);
             return false;
         }
 
@@ -272,7 +272,7 @@ public abstract class RemoteAuthenticationHandler<TOptions> : AuthenticationHand
 
         if (!string.Equals(correlationCookie, CorrelationMarker, StringComparison.Ordinal))
         {
-            Logger.UnexpectedCorrelationCookieValue(cookieName, correlationCookie);
+            _logger.LogWarning("unexpected correlation cookie value for cookie {CookieName}", cookieName);
             return false;
         }
 
@@ -286,7 +286,7 @@ public abstract class RemoteAuthenticationHandler<TOptions> : AuthenticationHand
     /// <returns>The <see cref="HandleRequestResult"/>.</returns>
     protected virtual async Task<HandleRequestResult> HandleAccessDeniedErrorAsync(AuthenticationProperties properties)
     {
-        Logger.AccessDeniedError();
+        _logger.LogError("access denied error");
         var context = new AccessDeniedContext(Context, Scheme, Options)
         {
             AccessDeniedPath = Options.AccessDeniedPath,
@@ -300,11 +300,11 @@ public abstract class RemoteAuthenticationHandler<TOptions> : AuthenticationHand
         {
             if (context.Result.Handled)
             {
-                Logger.AccessDeniedContextHandled();
+                _logger.LogDebug("access denied context handled");
             }
             else if (context.Result.Skipped)
             {
-                Logger.AccessDeniedContextSkipped();
+                _logger.LogDebug("access denied context skipped");
             }
 
             return context.Result;

@@ -63,7 +63,7 @@ public class ApplicationPublisher
 
             var hostProcess = new Process() { StartInfo = startInfo };
 
-            logger.LogInformation($"Executing command {DotnetCommandName} {parameters}");
+            logger.LogInformation("Executing command {CommandName} {Parameters}", DotnetCommandName, parameters);
 
             hostProcess.StartAndCaptureOutAndErrToLogger("dotnet-publish", logger);
 
@@ -82,7 +82,7 @@ public class ApplicationPublisher
                 if (hostProcess.ExitCode != 0)
                 {
                     var message = $"{DotnetCommandName} publish exited with exit code : {hostProcess.ExitCode}";
-                    logger.LogError(message);
+                    logger.LogError("{Message}", message);
                     throw new Exception(message);
                 }
             }
@@ -93,7 +93,7 @@ public class ApplicationPublisher
                 throw new Exception(message);
             }
 
-            logger.LogInformation($"{DotnetCommandName} publish finished with exit code : {hostProcess.ExitCode}");
+            logger.LogInformation("Dotnet command publish exit code {ExitCode} {CommandName}", hostProcess.ExitCode, DotnetCommandName);
         }
 
         return Task.FromResult(new PublishedApplication(publishDirectory.FullName, logger));

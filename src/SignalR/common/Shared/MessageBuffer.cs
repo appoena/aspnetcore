@@ -296,7 +296,7 @@ internal sealed class MessageBuffer : IDisposable
             tcs.SetException(ex);
             // Observe exception in case WriteAsync isn't waiting on the task
             _ = tcs.Task.Exception;
-            _logger.LogDebug(ex, "Failure while resending messages after a reconnect.");
+            _logger.LogDebug(ex, "Failure resending messages after reconnect");
         }
         finally
         {

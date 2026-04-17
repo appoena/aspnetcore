@@ -71,7 +71,7 @@ public class NginxDeployer : SelfHostDeployer
 
             SetupNginx(appUri.ToString(), uri);
 
-            Logger.LogInformation("Application ready at URL: {appUrl}", uri);
+            Logger.LogInformation("application ready at url {appUrl}", uri);
 
             // Wait for App to be loaded since Nginx returns 502 instead of 503 when App isn't loaded
             // Target actual address to avoid going through Nginx proxy
@@ -145,12 +145,12 @@ public class NginxDeployer : SelfHostDeployer
                 .Replace("[listenPort]", originalUri.Port.ToString(CultureInfo.InvariantCulture) + (_portSelector != null ? " reuseport" : ""))
                 .Replace("[redirectUri]", redirectUri)
                 .Replace("[pidFile]", pidFile);
-            Logger.LogDebug("Using PID file: {pidFile}", pidFile);
-            Logger.LogDebug("Using Error Log file: {errorLog}", pidFile);
-            Logger.LogDebug("Using Access Log file: {accessLog}", pidFile);
+            Logger.LogDebug("Using pid file {pidFile}", pidFile);
+            Logger.LogDebug("Using error log file {pidFile}", pidFile);
+            Logger.LogDebug("using access log file {accessLog}", pidFile);
             if (Logger.IsEnabled(LogLevel.Trace))
             {
-                Logger.LogTrace($"Config File Content:{Environment.NewLine}===START CONFIG==={Environment.NewLine}{{configContent}}{Environment.NewLine}===END CONFIG===", DeploymentParameters.ServerConfigTemplateContent);
+                Logger.LogTrace("Config file content start config {configContent} end config", DeploymentParameters.ServerConfigTemplateContent);
             }
             File.WriteAllText(_configFile, DeploymentParameters.ServerConfigTemplateContent);
 
@@ -179,12 +179,12 @@ public class NginxDeployer : SelfHostDeployer
                 // Read the PID file
                 if (!File.Exists(pidFile))
                 {
-                    Logger.LogWarning("Unable to find nginx PID file: {pidFile}", pidFile);
+                    Logger.LogWarning("unable to find nginx pid file {pidFile}", pidFile);
                 }
                 else
                 {
                     var pid = File.ReadAllText(pidFile);
-                    Logger.LogInformation("nginx process ID {pid} started", pid);
+                    Logger.LogInformation("nginx process started pid {pid}", pid);
                 }
             }
         }
@@ -215,7 +215,7 @@ public class NginxDeployer : SelfHostDeployer
                     Logger.LogInformation("nginx stop command issued");
                 }
 
-                Logger.LogDebug("Deleting config file: {configFile}", _configFile);
+                Logger.LogDebug("deleting config file {configFile}", _configFile);
                 File.Delete(_configFile);
             }
 

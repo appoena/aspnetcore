@@ -45,7 +45,7 @@ public class FileSystemXmlRepository : IDeletableXmlRepository
             // Treat exceptions as non-fatal when attempting to detect docker.
             // These might occur if fstab is an unrecognized format, or if there are other unusual
             // file IO errors.
-            _logger.LogTrace(ex, "Failure occurred while attempting to detect docker.");
+            _logger.LogTrace(ex, "Failure detecting docker");
         }
     }
 

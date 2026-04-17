@@ -134,7 +134,7 @@ internal sealed class RegisterModel<TUser> : RegisterModel where TUser : class
 
             if (result.Succeeded)
             {
-                _logger.LogInformation(LoggerEventIds.UserCreated, "User created a new account with password.");
+                _logger.LogInformation(LoggerEventIds.UserCreated, "User created a new account");
 
                 var userId = await _userManager.GetUserIdAsync(user);
                 var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);

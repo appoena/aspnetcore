@@ -71,7 +71,7 @@ internal sealed class KestrelConnection<T> : KestrelConnection, IThreadPoolWorkI
                 catch (Exception ex)
                 {
                     unhandledException = ex;
-                    Logger.LogError(0, ex, "Unhandled exception while processing {ConnectionId}.", connectionContext.ConnectionId);
+                    Logger.LogError(0, ex, "Unhandled exception processing {ConnectionId}", connectionContext.ConnectionId);
                 }
             }
         }

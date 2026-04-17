@@ -405,7 +405,7 @@ public abstract partial class Renderer : IDisposable, IAsyncDisposable
         var componentId = _nextComponentId++;
         var parentComponentState = GetOptionalComponentState(parentComponentId);
         var componentState = CreateComponentState(componentId, component, parentComponentState);
-        Log.InitializingComponent(_logger, componentState, parentComponentState);
+        Log.InitializingComponent(logger: _logger, componentState: componentState, parentComponentState: parentComponentState);
         component.Attach(new RenderHandle(this, componentId));
         return componentState;
     }
@@ -495,11 +495,11 @@ public abstract partial class Renderer : IDisposable, IAsyncDisposable
         {
             // This is not an error since it can happen legitimately (in Blazor Server, the user might click a button at the same
             // moment that the component is disposed remotely, and then the click event will arrive after disposal).
-            Log.SkippingEventOnDisposedComponent(_logger, renderedByComponentId, eventHandlerId, eventArgs);
+            Log.SkippingEventOnDisposedComponent(logger: _logger, renderedByComponentId: renderedByComponentId, eventHandlerId: eventHandlerId, eventArgs: eventArgs);
             return Task.CompletedTask;
         }
 
-        Log.HandlingEvent(_logger, eventHandlerId, eventArgs);
+        Log.HandlingEvent(logger: _logger, eventHandlerId: eventHandlerId, eventArgs: eventArgs);
 
         // Try to match it up with a receiver so that, if the event handler later throws, we can route the error to the
         // correct error boundary (even if the receiving component got disposed in the meantime).
@@ -1010,7 +1010,7 @@ public abstract partial class Renderer : IDisposable, IAsyncDisposable
     private void RenderInExistingBatch(RenderQueueEntry renderQueueEntry)
     {
         var componentState = renderQueueEntry.ComponentState;
-        Log.RenderingComponent(_logger, componentState);
+        Log.RenderingComponent(logger: _logger, componentState: componentState);
 
         componentState.RenderIntoBatch(_batchBuilder, renderQueueEntry.RenderFragment, out var renderFragmentException);
         if (renderFragmentException != null)
@@ -1030,7 +1030,7 @@ public abstract partial class Renderer : IDisposable, IAsyncDisposable
         {
             var disposeComponentId = _batchBuilder.ComponentDisposalQueue.Dequeue();
             var disposeComponentState = GetRequiredComponentState(disposeComponentId);
-            Log.DisposingComponent(_logger, disposeComponentState);
+            Log.DisposingComponent(logger: _logger, componentState: disposeComponentState);
 
             try
             {
@@ -1264,7 +1264,7 @@ public abstract partial class Renderer : IDisposable, IAsyncDisposable
         List<Task> asyncDisposables = null;
         foreach (var componentState in _componentStateById.Values)
         {
-            Log.DisposingComponent(_logger, componentState);
+            Log.DisposingComponent(logger: _logger, componentState: componentState);
 
             try
             {
